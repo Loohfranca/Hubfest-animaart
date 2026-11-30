@@ -299,11 +299,11 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 <div id="eCus"></div></div></details>
 <details class="sec" id="secM"><summary><span class="stt">Mensagem de lembrete (1 dia antes)</span><span class="sm">para enviar pelo WhatsApp</span><span class="ed" aria-hidden="true"></span></summary>
 <div class="sbd"><textarea id="eMsg" rows="5" aria-label="Mensagem de lembrete"></textarea><div class="row" style="margin-top:8px"><button class="blue" id="msgWa" type="button">Abrir no WhatsApp</button><button class="ghost" id="msgCp" type="button">Copiar mensagem</button><span class="note" id="msgN"></span></div><p class="note">O texto usa o nome da cliente e do aniversariante (ou só da cliente, no casamento). Mais pra frente podemos automatizar o envio.</p></div></details>
-<details class="sec" id="secR"><summary><span class="stt">Ficha do recreador</span><span class="sm">imagem sem valores para enviar à equipe</span><span class="ed" aria-hidden="true"></span></summary>
-<div class="sbd"><label>Recado para a equipe (opcional)<textarea id="eRec" rows="2" placeholder="Ex.: chegar 30 min antes, levar caixa de som"></textarea></label>
-<div class="row" style="margin:10px 0"><button class="pri" id="fcDl" type="button">Baixar imagem</button><button class="blue" id="fcSh" type="button">Compartilhar</button><button class="ghost" id="fcUp" type="button">Atualizar prévia</button><span class="note" id="fcN"></span></div>
-<canvas id="fcCv" width="1080" height="600" style="max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line)"></canvas>
-<p class="note">Mostra data, horário, local, cliente, aniversariante e idade, número de crianças, o que foi fechado, oficinas e equipe. Nunca mostra valores nem observações internas.</p></div></details>
+<details class="sec" id="secR"><summary><span class="stt">Ficha do recreador</span><span class="sm">texto sem valores, atualiza sozinho</span><span class="ed" aria-hidden="true"></span></summary>
+<div class="sbd"><label>Recado para a equipe (opcional)<textarea id="eRec" rows="2" placeholder="Ex.: levar caixa de som, usar a fantasia nova"></textarea></label>
+<label style="margin-top:12px">Ficha (pode editar o texto antes de enviar)<textarea id="eFic" rows="14" style="font-size:15px;line-height:1.5"></textarea></label>
+<div class="row" style="margin:10px 0"><button class="pri" id="fcCp" type="button">Copiar ficha</button><button class="blue" id="fcWa" type="button">Enviar pelo WhatsApp</button><button class="ghost" id="fcDoc" type="button">Baixar em Word</button><button class="ghost" id="fcUp" type="button">Atualizar do cadastro</button></div>
+<p class="note" id="fcN">A ficha acompanha o cadastro: mudou o horário, o local ou uma oficina lá em cima, ela muda aqui junto. Nunca mostra valores nem observações internas.</p></div></details>
 <div class="res"><div><small>Valor</small><span class="num" id="rV">R$ 0</span></div><div><small>Gastos</small><span class="num" id="rG">R$ 0</span></div><div class="sb"><small>Sobra pra você</small><span class="num" id="rS">R$ 0</span></div></div>
 <label>Observações<textarea id="eObs"></textarea></label>
 <p class="note" id="eErr" role="alert"></p>
@@ -504,11 +504,11 @@ if(esp||/especial/i.test(tipo||'')){const nome=/especial/i.test(tipo||'')&&!/^ev
 if(casa)return `Oi, ${cl}! 💍 Amanhã é o grande dia! Estamos muito felizes em fazer parte desse momento e já está tudo pronto para cuidar das crianças enquanto vocês aproveitam cada instante. Conte com a gente! ✨ Equipe Anima Art`;
 return `Oi, ${cl}! 🎈 Passando pra avisar que já já chega a festa ${cr?'de '+cr+(+ida?', que vai completar '+ida+(+ida===1?' aninho':' aninhos'):''):'do seu pequeno'}: amanhã é o grande dia! Nossa equipe está ansiosa e com tudo pronto para fazer uma festa cheia de alegria e brincadeiras. Qualquer dúvida é só me chamar 💖 Equipe Anima Art`}
 let msgAuto=true;
-function msgUpd(){const t=$('#eMsg');if(!t)return;{const h=/casam|especial/i.test($('#eTipo').value)||!!$('#eEsp').value;$('#lblCri').hidden=h;$('#lblIdade').hidden=h}if(msgAuto)t.value=msgTxt()}
+function msgUpd(){const t=$('#eMsg');if(!t)return;if(typeof fcUpd==='function')fcUpd();{const h=/casam|especial/i.test($('#eTipo').value)||!!$('#eEsp').value;$('#lblCri').hidden=h;$('#lblIdade').hidden=h}if(msgAuto)t.value=msgTxt()}
 const ESPPAD=()=>({1:'Páscoa',2:'Páscoa',3:'Páscoa',9:'Dia das Crianças',10:'Natal',11:'Natal'}[hoje.getMonth()]||'Outro');
 function abrir(f,pre){cur=f||null;$('#mT').textContent=f?'Editar festa — '+f.cliente:'Nova festa';
 const x=f||{cliente:'',crianca:'',tipo:(pre&&pre.especial)?'Evento especial':'Recreação infantil',dataFesta:'',dataFechamento:HJ,local:'',horas:3,status:'confirmada',valor:'',sinal:'',quitado:false,custos:[],obs:''};
-$('#eEsp').value=x.especial||(pre&&pre.especial)||'';$('#eTel').value=x.telefone||'';$('#eIdade').value=x.idade||'';$('#eQtd').value=x.qtd||'';$('#eHora').value=x.horario||'';$('#eEnd').value=x.endereco||'';$('#eRec').value='';$('#fcN').textContent='';msgAuto=true;$('#msgN').textContent='';$('#eCli').value=x.cliente||'';$('#eCri').value=x.crianca||'';$('#eTipo').value=x.tipo||'';$('#eDF').value=x.dataFesta||'';$('#eDC').value=x.dataFechamento||'';$('#eLoc').value=x.local||'';$('#eSt').value=x.status||'confirmada';$('#eHr').value=x.horas?String(x.horas):'';$('#eVal').value=x.valor??'';$('#eSin').value=x.sinal??'';$('#eQ').checked=!!x.quitado;$('#eObs').value=x.obs||'';
+$('#eEsp').value=x.especial||(pre&&pre.especial)||'';$('#eTel').value=x.telefone||'';$('#eIdade').value=x.idade||'';$('#eQtd').value=x.qtd||'';$('#eHora').value=x.horario||'';$('#eEnd').value=x.endereco||'';$('#eRec').value='';fcAuto=true;msgAuto=true;$('#msgN').textContent='';$('#eCli').value=x.cliente||'';$('#eCri').value=x.crianca||'';$('#eTipo').value=x.tipo||'';$('#eDF').value=x.dataFesta||'';$('#eDC').value=x.dataFechamento||'';$('#eLoc').value=x.local||'';$('#eSt').value=x.status||'confirmada';$('#eHr').value=x.horas?String(x.horas):'';$('#eVal').value=x.valor??'';$('#eSin').value=x.sinal??'';$('#eQ').checked=!!x.quitado;$('#eObs').value=x.obs||'';
 $('#eCus').innerHTML='';(x.custos||[]).forEach(custoLine);if(!f){custoLine({cat:'Recreadores',desc:'',valor:''});custoLine({cat:'Transporte',desc:'',valor:''})}
 $('#secV').open=!f;$('#secG').open=!f;$('#secM').open=!!f;$('#secR').open=false;$('#eDel').hidden=!f;$('#eDup').hidden=!f;$('#eDelOk').hidden=true;$('#eErr').textContent='';calc();
 $('#ov').classList.add('on');setTimeout(()=>$('#eCli').focus(),30)}
@@ -524,46 +524,34 @@ $('#eSave').disabled=false}
 // ---------- events ----------
 $('#novo').onclick=()=>abrir();$('#novoEsp').onclick=()=>abrir(null,{especial:ESPPAD()});$('#mX').onclick=fechar;$('#ov').onclick=e=>{if(e.target.id==='ov')fechar()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
-$('#eCus').addEventListener('input',calc);['#eVal','#eSin','#eQ','#eCli','#eCri','#eTipo','#eEsp','#eIdade'].forEach(i=>$(i).addEventListener('input',calc));$('#eMsg').addEventListener('input',()=>{msgAuto=false});
+$('#eCus').addEventListener('input',calc);['#eVal','#eSin','#eQ','#eCli','#eCri','#eTipo','#eEsp','#eIdade','#eHr','#eDF','#eLoc','#eEnd','#eHora','#eQtd','#eRec'].forEach(i=>$(i).addEventListener('input',calc));$('#eMsg').addEventListener('input',()=>{msgAuto=false});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lem]');if(!b)return;const f=ALL.find(x=>x.id===b.dataset.lem);if(!f)return;let n=(f.telefone||'').replace(/\D/g,'');if(!n){abrir(f);$('#secM').open=true;setTimeout(()=>$('#eTel').focus(),60);return}if(n.length<=11)n='55'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msgFor(f.cliente,f.crianca,f.tipo,f.especial,f.idade)),'_blank','noopener')});
 
-// ---------- ficha do recreador (imagem sem valores) ----------
+// ---------- ficha do recreador (texto que acompanha o cadastro) ----------
 function fichaData(){const cs=readCus();return{cliente:$('#eCli').value.trim(),crianca:$('#eCri').value.trim(),idade:$('#eIdade').value,qtd:$('#eQtd').value,tipo:$('#eTipo').value.trim(),esp:$('#eEsp').value,horas:$('#eHr').value,data:$('#eDF').value,hora:$('#eHora').value,local:$('#eLoc').value.trim(),end:$('#eEnd').value.trim(),rec:$('#eRec').value.trim(),
 of:cs.filter(c=>c.cat==='Oficina'||/pintura art/i.test(c.desc)).map(c=>c.desc).filter(Boolean),eq:[...new Set(cs.filter(c=>c.cat==='Recreadores').map(c=>c.desc).filter(Boolean))]}}
 function fichaRows(d){const casa=/casam/i.test(d.tipo),esp=d.esp||/especial/i.test(d.tipo);const r=[];
-if(d.data)r.push(['DATA',new Date(d.data+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})]);
-if(d.hora||d.horas)r.push(['HORÁRIO',[d.hora?d.hora.replace(':','h'):'',d.horas?d.horas+'h de festa':''].filter(Boolean).join('  ·  ')]);
-{let ch='1 hora antes do início da festa';if(d.hora){const[hh,mm]=d.hora.split(':').map(Number);const t=((hh*60+mm-60)%1440+1440)%1440;ch=String(Math.floor(t/60)).padStart(2,'0')+'h'+String(t%60).padStart(2,'0')+'  ·  1 hora antes do início'}r.push(['CHEGADA DA EQUIPE',ch])}
-const lc=[cap(d.local),d.end].filter(Boolean).join(' — ');if(lc)r.push(['LOCAL',lc]);
-if(d.cliente)r.push([casa?'CLIENTE / NOIVOS':'CLIENTE',d.cliente]);
-if(!casa&&!esp&&d.crianca)r.push(['ANIVERSARIANTE',d.crianca+(+d.idade?'  ·  '+d.idade+(+d.idade===1?' aninho':' anos'):'')]);
-if(+d.qtd)r.push(['CRIANÇAS','cerca de '+d.qtd+' crianças']);
-const sv=[cap(d.tipo)||'Festa'];if(d.esp)sv.push('Mês especial: '+d.esp);r.push(['O QUE FOI FECHADO',sv.join('  ·  ')]);
-if(d.of.length)r.push(['OFICINAS',d.of.join(', ')]);
-if(d.eq.length)r.push(['EQUIPE',d.eq.join('  ·  ')]);
-if(d.rec)r.push(['RECADO',d.rec]);
+if(d.data)r.push(['📅','Data',new Date(d.data+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})]);
+if(d.hora||d.horas)r.push(['🕒','Horário',[d.hora?d.hora.replace(':','h'):'',d.horas?d.horas+'h de festa':''].filter(Boolean).join(' · ')]);
+{let ch='1 hora antes do início da festa';if(d.hora){const[hh,mm]=d.hora.split(':').map(Number);const t=((hh*60+mm-60)%1440+1440)%1440;ch=String(Math.floor(t/60)).padStart(2,'0')+'h'+String(t%60).padStart(2,'0')+' (1 hora antes do início)'}r.push(['🚐','Chegada da equipe',ch])}
+const lc=[cap(d.local),d.end].filter(Boolean).join(' — ');if(lc)r.push(['📍','Local',lc]);
+if(d.cliente)r.push(['👤',casa?'Cliente / noivos':'Cliente',d.cliente]);
+if(!casa&&!esp&&d.crianca)r.push(['🎂','Aniversariante',d.crianca+(+d.idade?' — '+d.idade+(+d.idade===1?' aninho':' anos'):'')]);
+if(+d.qtd)r.push(['🧒','Crianças','cerca de '+d.qtd]);
+const sv=[cap(d.tipo)||'Festa'];if(d.esp)sv.push('Mês especial: '+d.esp);r.push(['🎉','O que foi fechado',sv.join(' · ')]);
+if(d.of.length)r.push(['🎨','Oficinas',d.of.join(', ')]);
+if(d.eq.length)r.push(['👥','Equipe',d.eq.join(' / ')]);
+if(d.rec)r.push(['📝','Recado',d.rec]);
 return r}
-function wrapT(ctx,t,w){const out=[];for(const par of String(t).split('\n')){let l='';for(const w1 of par.split(' ')){const x=l?l+' '+w1:w1;if(ctx.measureText(x).width>w&&l){out.push(l);l=w1}else l=x}out.push(l)}return out}
-async function fcRender(){const cv=$('#fcCv');try{await Promise.all([document.fonts.load('600 40px Fredoka'),document.fonts.load('800 30px Nunito'),document.fonts.load('700 30px Nunito')])}catch(e){}
-const W=1080,P=64,rows=fichaRows(fichaData());const m=document.createElement('canvas').getContext('2d');m.font='700 38px Nunito, sans-serif';
-const lay=rows.map(r=>({l:r[0],v:wrapT(m,r[1],W-2*P)}));const H=250+lay.reduce((a,r)=>a+34+r.v.length*50+34,0)+150;
-cv.width=W;cv.height=H;const c=cv.getContext('2d');
-c.fillStyle='#fffdf9';c.fillRect(0,0,W,H);
-const g=c.createLinearGradient(0,0,W,230);g.addColorStop(0,'#1a1636');g.addColorStop(1,'#4b2a86');c.fillStyle=g;c.fillRect(0,0,W,230);
-c.fillStyle='rgba(255,95,184,.5)';c.beginPath();c.arc(W-70,40,130,0,7);c.fill();c.fillStyle='rgba(47,168,245,.35)';c.beginPath();c.arc(W-250,210,70,0,7);c.fill();
-let lx=P;try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='logo.png'});const h=120,w=im.width/im.height*h;c.drawImage(im,P,55,w,h);lx=P+w+26}catch(e){}
-c.fillStyle='#fff';c.font='600 62px Fredoka, Nunito, sans-serif';c.textBaseline='alphabetic';c.fillText('Ficha da festa',lx,115);
-c.fillStyle='#ffd3ee';c.font='700 30px Nunito, sans-serif';c.fillText('Anima Art Animação',lx,160);
-let y=250;
-for(const r of lay){c.fillStyle='#d93a93';c.font='800 24px Nunito, sans-serif';c.fillText(r.l,P,y+34);
-c.fillStyle='#2a2340';c.font='700 38px Nunito, sans-serif';r.v.forEach((t,i)=>c.fillText(t,P,y+34+10+(i+1)*46-6));
-y+=34+r.v.length*50+34;c.strokeStyle='#efe7f3';c.lineWidth=2;c.beginPath();c.moveTo(P,y-14);c.lineTo(W-P,y-14);c.stroke()}
-c.fillStyle='#ff5fb8';c.font='600 40px Fredoka, Nunito, sans-serif';c.fillText('Boa festa! 🎈',P,H-70);
-c.fillStyle='#8b84a3';c.font='700 24px Nunito, sans-serif';c.fillText('Ficha interna da equipe · sem valores',P,H-30)}
-async function fcFile(){await fcRender();const cv=$('#fcCv');const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const d=fichaData();return new File([blob],'ficha-'+(norm(d.cliente).replace(/\W+/g,'-')||'festa')+'-'+(d.data||'')+'.png',{type:'image/png'})}
-$('#secR').addEventListener('toggle',()=>{if($('#secR').open)fcRender()});$('#fcUp').onclick=fcRender;
-$('#fcDl').onclick=async()=>{const f=await fcFile();const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();$('#fcN').textContent='Imagem baixada.'};
-$('#fcSh').onclick=async()=>{const f=await fcFile();try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Ficha da festa'})}else{$('#fcDl').click();$('#fcN').textContent='Baixei a imagem. Anexe no WhatsApp.'}}catch(e){}};
+function fichaTexto(){return '🎈 *FICHA DA FESTA — Anima Art*\n\n'+fichaRows(fichaData()).map(r=>`${r[0]} *${r[1]}:* ${r[2]}`).join('\n')+'\n\nBoa festa! 💖'}
+let fcAuto=true;
+function fcUpd(){const t=$('#eFic');if(t&&fcAuto)t.value=fichaTexto()}
+function fcAtual(){const t=$('#eFic');if(fcAuto)t.value=fichaTexto();return t.value}
+$('#eFic').addEventListener('input',()=>{fcAuto=false;$('#fcN').textContent='Você editou o texto à mão, então ele não acompanha mais o cadastro. Clique em “Atualizar do cadastro” para voltar ao automático.'});
+$('#fcUp').onclick=()=>{fcAuto=true;fcUpd();$('#fcN').textContent='Ficha atualizada com os dados do cadastro.'};
+$('#fcCp').onclick=async()=>{try{await navigator.clipboard.writeText(fcAtual());$('#fcN').textContent='Ficha copiada! É só colar na conversa.'}catch(e){$('#eFic').select();$('#fcN').textContent='Selecione o texto e copie (Ctrl+C).'}};
+$('#fcWa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(fcAtual()),'_blank','noopener');$('#fcN').textContent='Escolha o recreador na conversa que abriu.'};
+$('#fcDoc').onclick=()=>{const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Ficha da festa</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:13pt"><h2 style="color:#d93a93">Ficha da festa — Anima Art</h2>'+fcAtual().split('\n').filter(l=>l.trim()&&!/FICHA DA FESTA|Boa festa/.test(l)).map(l=>'<p style="margin:6px 0">'+esc(l).replace(/\*([^*]+)\*/g,'<b>$1</b>')+'</p>').join('')+'<p style="margin-top:14px">Boa festa! 💖</p></body></html>';const d=fichaData();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'}));a.download='ficha-'+(norm(d.cliente).replace(/\W+/g,'-')||'festa')+'-'+(d.data||'')+'.doc';document.body.appendChild(a);a.click();a.remove()};
 $('#msgCp').onclick=async()=>{try{await navigator.clipboard.writeText($('#eMsg').value);$('#msgN').textContent='Copiado!'}catch(e){$('#msgN').textContent='Selecione e copie o texto.'}};
 $('#msgWa').onclick=()=>{let n=($('#eTel').value||'').replace(/\D/g,'');if(!n){$('#msgN').textContent='Preencha o WhatsApp da cliente.';return}if(n.length<=11)n='55'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent($('#eMsg').value),'_blank','noopener')};
 $('#eCus').addEventListener('click',e=>{if(e.target.matches('.cl button')){e.target.parentElement.remove();calc()}});
