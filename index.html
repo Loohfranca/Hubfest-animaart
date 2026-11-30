@@ -204,6 +204,7 @@ button.sm{min-height:36px;padding:4px 14px;font-size:14px}
 .cmp{width:100%;border-collapse:collapse;font-size:14.5px}.cmp th{font-size:12px;color:var(--mute);text-align:left;padding:4px 6px}.cmp td{padding:8px 6px;border-top:1px solid var(--line)}.cmp .n{text-align:right}.cmp .up{color:var(--yel);font-weight:800}.cmp .dn{color:var(--grn);font-weight:800}
 .pdet{min-height:24px;margin:8px 0;font-size:14px;padding:8px 12px;border-radius:12px;background:var(--soft2)}.pcol{cursor:pointer;border-radius:8px}.pcol.sel,.pcol:hover{background:light-dark(#ffe9f5,#3a1f45)}.pv{text-align:center;font-size:10.5px;color:var(--mute);font-weight:700;padding-bottom:2px}
 #tst{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:#1c8f4e;color:#fff;padding:12px 20px;border-radius:14px;font-weight:800;z-index:99;box-shadow:0 10px 30px #0006;transition:.25s;max-width:92vw}#tst.on{opacity:1;transform:translate(-50%,0)}#tst.er{background:#c4372d}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:18px;align-items:stretch}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
@@ -238,14 +239,15 @@ button.sm{min-height:36px;padding:4px 14px;font-size:14px}
 </div>
 <div class="grid" id="kpis"></div>
 <div class="card" style="margin-top:18px"><h2>Próximas festas</h2><div class="cols2" id="prox"></div></div>
+<div class="trio"><div class="card rc sg"><h2>Sugestões para melhorar</h2><div id="rSug"></div><a class="mais" href="#metricas">Ver todos os parâmetros →</a></div>
+<div class="card rc"><h2>Ideia de post</h2><div id="rPost"></div><a class="mais" href="#ideias">Mais ideias →</a></div>
+<div class="card rc of"><h2>Oferta do momento</h2><div id="rOf"></div></div>
+</div>
 </div>
 <aside class="rail" aria-label="Atenção e sugestões">
 <div class="card rc lem"><h2>Lembretes para enviar</h2><div id="rLem"></div></div>
 <div class="card rc mt"><h2 id="rMetaT">Meta do ano</h2><div id="rMeta"></div></div>
 <div class="card rc att"><h2>Atenção</h2><div id="alerts"></div></div>
-<div class="card rc sg"><h2>Sugestões para melhorar</h2><div id="rSug"></div><a class="mais" href="#metricas">Ver todos os parâmetros →</a></div>
-<div class="card rc"><h2>Ideia de post</h2><div id="rPost"></div><a class="mais" href="#ideias">Mais ideias →</a></div>
-<div class="card rc of"><h2>Oferta do momento</h2><div id="rOf"></div></div>
 </aside></div>
 </section>
 
