@@ -1,509 +1,466 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="dark light">
-    <title>HubFest - Gestão de Eventos</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="manifest" href="manifest.json">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Ícones Feather para um visual limpo e moderno -->
-    <script src="https://unpkg.com/feather-icons"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de Festas Anima Art</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#ff5fb8">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre e organizado, como a própria Anima Art — mas números claros de negócio.
+   IDEA: um caderno de festas colorido; cada festa é um cartão com o "sobrou pra mim" em destaque.
+   PICTURE: o painel com o lucro grande + gráfico mensal de barras coloridas, mascotes "A" no topo.
+   COLOUR and TYPE: branco, rosa #ff5fb8 dominante, azul #2fa8f5 apoio, amarelo #fdb913 acento; Fredoka + Nunito.
+   LAYOUT: barra de abas fixa, conteúdo até 1240px, cartões em grade que empilham no celular. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf9,#17142a);--card:light-dark(#ffffff,#221e3a);--ink:light-dark(#2a2340,#f4f0ff);--mute:light-dark(#6f6888,#b7b0d2);
+--line:light-dark(#efe7f3,#38325a);--pink:#ff5fb8;--pinkd:light-dark(#d93a93,#ff86c9);--blue:#2fa8f5;--blued:light-dark(#1478c9,#7cc8ff);
+--yel:#fdb913;--red:light-dark(#e8433a,#ff7a70);--grn:light-dark(#22a35a,#6fe09d);--soft:light-dark(#fff2f9,#2b2448);--soft2:light-dark(#eef8ff,#1f2a46)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Fredoka,Nunito,sans-serif;letter-spacing:0}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:24px;margin:0 0 12px;line-height:1.15}h3{font-size:18px;margin:0 0 8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:linear-gradient(180deg,var(--soft),var(--bg));padding:20px 0 8px}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.top svg{width:74px;height:52px;flex:none}
+.top .t{flex:1 1 260px}.top p{margin:2px 0 0;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;align-items:center}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;padding:9px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--pink);color:#fff}
+nav .sp{flex:1}
+select,input,textarea{font:16px Nunito,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:70px}
+select:focus,input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+button{font:700 15px Nunito,sans-serif;border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--soft2);color:var(--ink)}
+button.pri{background:var(--pink);color:#fff}button.blue{background:var(--blue);color:#fff}button.ghost{background:transparent;border:1.5px solid var(--line)}
+button.del{background:transparent;color:var(--red);border:1.5px solid currentColor}
+main{padding:22px 0 60px}
+section[data-v]{display:none}section[data-v].on{display:block}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.g2{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.kpi .l{color:var(--mute);font-weight:700;font-size:14px}.kpi .num{font-size:clamp(24px,3vw,32px);font-weight:600;white-space:nowrap}
+.kpi .s{font-size:13px;color:var(--mute)}
+.hero{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:stretch;margin-bottom:18px}
+.big{background:var(--pink);color:#fff;border:0;display:flex;flex-direction:column}.hs{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:16px}.hs div{background:rgba(255,255,255,.18);border-radius:14px;padding:10px 12px}.hs b{display:block;font-family:Fredoka;font-size:22px;font-weight:600;white-space:nowrap}.hs span{font-size:13px;color:#ffe6f4;font-weight:700}.big .l,.big .s{color:#ffe6f4}.big .num{font-size:clamp(36px,6vw,56px);line-height:1.05}.big .s{font-size:14px;line-height:1.45;margin-top:6px}.big .s b{color:#fff}
+.chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:220px;padding-top:10px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:pointer;border-radius:8px}
+.col:hover{background:var(--soft)}
+.bar{border-radius:6px 6px 0 0;background:var(--grn);min-height:0}.bar.g{background:var(--red);border-radius:0}.bar.f{background:var(--blue);opacity:.45;border-radius:6px 6px 0 0}
+.col .m{text-align:center;font-size:12px;color:var(--mute);padding-top:4px;font-weight:700}
+.col .v{text-align:center;font-size:11px;font-weight:800;white-space:nowrap}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.list{display:flex;flex-direction:column;gap:10px}
+.fest{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--soft2);cursor:pointer;border:0;text-align:left;width:100%;font-weight:400}
+.fest .d{background:var(--card);border-radius:12px;text-align:center;padding:6px 0;font-family:Fredoka;line-height:1.1}.fest .d b{display:block;font-size:22px}
+.fest .r{text-align:right;white-space:nowrap}.fest .r b{font-family:Fredoka;font-size:18px;color:var(--grn)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--pinkd);margin:2px 4px 0 0;white-space:nowrap}
+.tag.w{background:light-dark(#fff3cf,#3d3315);color:light-dark(#8a5b00,#ffd36b)}.tag.ok{background:light-dark(#e2f7ea,#173b28);color:var(--grn)}.tag.b{background:var(--soft2);color:var(--blued)}
+.alert{padding:12px 14px;border-radius:14px;background:light-dark(#fff6dc,#3a3116);margin-bottom:8px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute)}td.n,th.n{text-align:right;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.hb .tr{background:var(--soft);border-radius:999px;height:14px;overflow:hidden}.hb .tr span{display:block;height:100%;border-radius:999px;background:var(--pink)}
+.hb .x{white-space:nowrap;font-weight:700;text-align:right}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{font-size:12px;font-weight:800;color:var(--mute);text-align:center;padding:4px}
+.cal .c{min-height:86px;border-radius:12px;background:var(--card);border:1px solid var(--line);padding:5px;font-size:12px}
+.cal .c.o{opacity:.35}.cal .c.t{border:2px solid var(--pink)}
+.cal .c .dn{font-weight:800}
+.chip{display:block;width:100%;text-align:left;margin-top:3px;padding:3px 6px;border-radius:8px;background:var(--pink);color:#fff;font:700 12px Nunito;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.p{background:var(--blue)}.chip.q{background:var(--yel);color:#3a2a00}
+.ov{position:fixed;inset:0;background:rgba(20,10,40,.45);z-index:20;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 10px}
+.ov.on{display:flex}
+.modal{background:var(--bg);border-radius:24px;max-width:860px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.fg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+label{font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:4px}
+label.ck{flex-direction:row;align-items:center;gap:8px}label.ck input{width:22px;min-height:22px}
+.pre{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.pre button{font-size:13px;padding:6px 12px;min-height:36px;background:var(--soft);color:var(--pinkd)}
+.pre.c button{background:var(--soft2);color:var(--blued)}
+.cl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,7em) 44px;gap:6px;margin-bottom:6px}
+.cl button{padding:0;background:transparent;color:var(--red);font-size:22px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--soft);border-radius:18px;padding:14px;text-align:center;margin:14px 0}
+.res .num{font-size:clamp(18px,4vw,26px);white-space:nowrap}.res .sb .num{color:var(--grn);font-size:clamp(24px,5vw,34px)}
+.res small{display:block;color:var(--mute);font-weight:700}
+.idea{padding:14px;border-radius:16px;background:var(--soft2);margin-bottom:10px}.idea b{font-family:Fredoka;font-size:17px;font-weight:600}
+.idea p{margin:4px 0 0}
+.muted{color:var(--mute)}.note{font-size:13px;color:var(--mute)}
+.state{padding:40px;text-align:center;color:var(--mute)}
+.scroll{overflow-x:auto}
+#login{max-width:420px;margin:30px auto;display:none}#login.on{display:block}#login form{display:flex;flex-direction:column;gap:12px}#login .sw{background:none;border:0;color:var(--pinkd);text-decoration:underline;padding:0;min-height:auto}
+pre.ai{white-space:pre-wrap;font:15px/1.55 Nunito,sans-serif;background:var(--soft);padding:14px;border-radius:16px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.chart{height:170px}.col .v{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
+.cl{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.cl input.dsc{grid-column:1/3;grid-row:2}.cal .c{min-height:64px;padding:3px}.chip{font-size:10px;padding:2px 3px}.fest{grid-template-columns:54px minmax(0,1fr)}.fest .r{grid-column:2;text-align:left}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:height .5s ease}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/js/config.js"></script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-
 <body>
-    <div class="app-container">
-        <!-- Sidebar Fixa -->
-        <aside class="sidebar">
-            <div class="logo">
-                <img src="logo.png" alt="HubFest"
-                    onclick="document.querySelector('.menu-item[data-target=dashboard]').click()"
-                    style="cursor: pointer; max-width: 130px; height: auto;">
-            </div>
+<header><div class="wrap top">
+<svg viewBox="0 0 150 104" aria-hidden="true"><path d="M38 6C22 6 8 52 6 80c-1 12 8 16 18 15 9 0 10-10 12-18h8c2 8 4 18 13 18 10 0 18-4 17-15C72 52 56 6 38 6z" fill="#ff5fb8"/><path d="M104 8c-16 0-29 44-31 72-1 12 8 15 17 15 9 0 10-10 12-18h8c2 8 4 18 13 18 9 0 18-3 17-15-2-28-20-72-36-72z" fill="#2fa8f5"/><circle cx="30" cy="44" r="3" fill="#1d1630"/><circle cx="46" cy="44" r="3" fill="#1d1630"/><path d="M31 54q7 7 14 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="96" cy="46" r="3" fill="#1d1630"/><circle cx="112" cy="46" r="3" fill="#1d1630"/><path d="M98 56q6 5 12 0" stroke="#1d1630" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="90" cy="54" r="4" fill="#ff8fcf"/><circle cx="118" cy="54" r="4" fill="#ff8fcf"/></svg>
+<div class="t"><h1 id="ttl">Controle de festas</h1><p id="sub">Anima Art Animação · quanto entra, quanto sai e quanto sobra pra você</p></div>
+<div class="row"><button class="pri" id="novo" hidden>+ Nova festa</button><button class="ghost" id="sair" hidden>Sair</button></div>
+</div></header>
+<nav><div class="wrap">
+<a href="#painel" data-t="painel">Painel</a><a href="#festas" data-t="festas">Festas</a><a href="#calendario" data-t="calendario">Calendário</a><a href="#gastos" data-t="gastos">Gastos</a><a href="#metricas" data-t="metricas">Métricas</a><a href="#ideias" data-t="ideias">Ideias</a>
+<span class="sp"></span>
+<select id="ano" aria-label="Ano" style="width:auto"></select>
+<select id="modo" aria-label="Agrupar meses por" style="width:auto"><option value="festa">Mês da festa</option><option value="fech">Mês do fechamento</option></select>
+</div></nav>
+<main class="wrap">
+<div id="st" class="state">Carregando suas festas…</div>
+<div class="card" id="login"><h2 id="lgT">Entrar</h2><p class="muted" id="lgS">Entre com seu e-mail e senha para ver suas festas.</p>
+<form id="lgF"><label>E-mail<input type="email" id="lgE" autocomplete="email" required></label><label>Senha<input type="password" id="lgP" autocomplete="current-password" minlength="6" required></label>
+<button class="pri" type="submit" id="lgB">Entrar</button><p class="note" id="lgM" role="alert"></p></form>
+<p class="note"><button class="sw" id="lgSw" type="button">Ainda não tenho conta — criar agora</button></p></div>
 
-            <span class="sidebar-label">NAVEGAÇÃO</span>
-            <nav class="menu">
-                <button class="menu-item active" data-target="dashboard">
-                    <i data-feather="grid"></i>
-                    <span>Dashboard</span>
-                </button>
-                <button class="menu-item" data-target="parties">
-                    <i data-feather="calendar"></i>
-                    <span>Festas</span>
-                </button>
-                <button class="menu-item" data-target="tasks">
-                    <i data-feather="check-square"></i>
-                    <span>Tarefas</span>
-                </button>
-                <button class="menu-item" data-target="calendar">
-                    <i data-feather="clock"></i>
-                    <span>Calendário</span>
-                </button>
-                <button class="menu-item" data-target="settings">
-                    <i data-feather="settings"></i>
-                    <span>Configurações</span>
-                </button>
-            </nav>
+<section data-v="painel">
+<div class="hero">
+<div class="card kpi big"><div class="l" id="kLucroT">Sobra do ano (depois dos gastos)</div><div class="num" id="kLucro">—</div><div class="s" id="kLucroS"></div><div class="hs" id="kHs"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Mês a mês</h2><span class="note">Toque num mês para ver as festas</span></div>
+<div class="chart" id="chart"></div>
+<div class="leg"><span><i style="background:var(--grn)"></i>Sobrou</span><span><i style="background:var(--red)"></i>Gastos</span><span><i style="background:var(--blue);opacity:.45"></i>Festas futuras (previsto)</span></div></div>
+</div>
+<div class="grid" id="kpis"></div>
+<div class="g2" style="margin-top:18px">
+<div class="card"><h2>Próximas festas</h2><div class="list" id="prox"></div></div>
+<div class="card"><h2>Atenção</h2><div id="alerts"></div></div>
+</div>
+</section>
 
-            <div class="sidebar-spacer"></div>
+<section data-v="festas">
+<div class="row" style="margin-bottom:12px">
+<input id="busca" placeholder="Buscar cliente, local ou tipo" style="flex:2 1 220px">
+<select id="fMes" style="flex:1 1 140px"></select>
+<select id="fSt" style="flex:1 1 140px"><option value="">Todas</option><option value="fut">Próximas</option><option value="pas">Realizadas</option><option value="rec">Falta receber</option><option value="sc">Sem gastos lançados</option><option value="orcamento">Orçamentos</option><option value="cancelada">Canceladas</option></select>
+<button class="ghost" id="baixar">Baixar planilha</button><button class="ghost" id="copiar">Copiar p/ Excel</button>
+</div>
+<div class="grid" id="fTot" style="margin-bottom:14px"></div>
+<div class="card scroll"><table class="stack"><thead><tr><th>Festa</th><th>Cliente</th><th>Tipo</th><th>Horas</th><th>Local</th><th class="n">Valor</th><th class="n">Gastos</th><th class="n">Sobrou</th><th>Pagamento</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note" id="copied"></p>
+</section>
 
-            <!-- Perfil do usuário no rodapé -->
-            <div class="sidebar-footer">
-                <div class="sidebar-user">
-                    <div class="sidebar-avatar">LF</div>
-                    <div class="sidebar-user-info">
-                        <span class="sidebar-user-name" id="auth-user-name">Organizador</span>
-                        <span class="sidebar-user-role" onclick="AuthAPI.logout()" style="color:var(--danger); cursor:pointer; font-weight: 500;">
-                            <i data-feather="log-out" style="width: 10px; height:10px;"></i> Sair da Conta
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </aside>
+<section data-v="calendario">
+<div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="ghost" id="cPrev">‹ Anterior</button><h2 id="cTit" style="margin:0"></h2><button class="ghost" id="cNext">Próximo ›</button></div>
+<div class="cal" id="cal"></div>
+<div class="leg"><span><i style="background:var(--pink)"></i>Confirmada</span><span><i style="background:var(--blue)"></i>Já realizada</span><span><i style="background:var(--yel)"></i>Orçamento</span></div>
+<div class="card" style="margin-top:18px"><h2 id="cMesT">Festas do mês</h2><div class="list" id="cList"></div></div>
+</section>
 
-        <!-- Área de Conteúdo Principal -->
-        <main class="main-content">
-            <!-- Seção: Dashboard (REDESENHADA) -->
-            <section id="dashboard" class="content-section active">
+<section data-v="gastos">
+<div class="grid" id="gK"></div>
+<div class="g2" style="margin-top:18px">
+<div class="card"><h2>Para onde vai o dinheiro</h2><div id="gCat"></div></div>
+<div class="card"><h2>Quanto paguei a cada recreador</h2><div id="gRec"></div><p class="note">Quando a festa tem dois nomes (ex.: Looh / Kevin), o valor é dividido igualmente entre eles.</p></div>
+<div class="card"><h2>Transporte: Uber × carro próprio</h2><div id="gTr"></div></div>
+<div class="card"><h2>Compras gerais</h2><p class="note">Materiais e equipamentos que não são de uma festa só (arara, fantasias, brinquedos…).</p>
+<div class="fg"><label>Data<input type="date" id="cpD"></label><label>Descrição<input id="cpDs" placeholder="Ex.: tapete lúdico"></label><label>Categoria<select id="cpC"><option>Material</option><option>Equipamento</option><option>Fantasia / figurino</option><option>Divulgação</option><option>Outros</option></select></label><label>Valor (R$)<input id="cpV" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
+<div class="row" style="margin:10px 0"><button class="blue" id="cpAdd">Adicionar compra</button></div>
+<div class="scroll"><table><thead><tr><th>Data</th><th>Descrição</th><th class="n">Valor</th><th></th></tr></thead><tbody id="cpT"></tbody></table></div></div>
+</div>
+</section>
 
-                <!-- HEADER ROW -->
-                <div class="dash-header-row">
-                    <div>
-                        <h1 class="dash-title">Dashboard <span id="dash-greeting"></span></h1>
-                        <p class="dash-subtitle" id="dash-date-label"></p>
-                    </div>
-                    <div class="dash-header-actions">
-                        <button class="report-btn" onclick="gerarRelatorio('todas')" title="Relatório de todas as festas">
-                            <i data-feather="file-text"></i> Relatório Geral
-                        </button>
-                        <button class="report-btn" onclick="gerarRelatorio('proximas')" title="Relatório das próximas festas">
-                            <i data-feather="download"></i> Próximas
-                        </button>
-                        <button class="quick-btn primary dash-new-btn" onclick="navTo('parties'); setTimeout(()=>openPartyModal(),300)">
-                            <i data-feather="plus"></i> Nova Festa
-                        </button>
-                    </div>
-                </div>
+<section data-v="metricas">
+<div class="grid" id="mK"></div>
+<div class="g2" style="margin-top:18px">
+<div class="card"><h2>Festas por região</h2><div id="mLoc"></div></div>
+<div class="card"><h2>Por tipo de evento</h2><div class="scroll"><table><thead><tr><th>Tipo</th><th class="n">Festas</th><th class="n">Ticket médio</th><th class="n">Sobra média</th></tr></thead><tbody id="mTipo"></tbody></table></div><p class="note">Sobra média só conta festas com gastos lançados.</p></div>
+<div class="card"><h2>Vendas fechadas por mês</h2><div id="mVend"></div></div>
+<div class="card"><h2>Parâmetros para melhorar</h2><div id="mIns"></div></div>
+</div>
+</section>
 
-                <!-- KPI ROW -->
-                <div class="kpi-row">
-                    <div class="kpi-card kpi-cyan" onclick="navTo('parties')" title="Ver festas próximas">
-                        <div class="kpi-icon"><i data-feather="calendar"></i></div>
-                        <div class="kpi-body">
-                            <span class="kpi-num" id="dash-proximas">0</span>
-                            <span class="kpi-lbl">Próximas</span>
-                        </div>
-                    </div>
-                    <div class="kpi-card kpi-green" onclick="navTo('parties')" title="Ver confirmadas">
-                        <div class="kpi-icon"><i data-feather="check-circle"></i></div>
-                        <div class="kpi-body">
-                            <span class="kpi-num" id="dash-confirmadas">0</span>
-                            <span class="kpi-lbl">Confirmadas</span>
-                        </div>
-                    </div>
-                    <div class="kpi-card kpi-yellow" onclick="navTo('parties')" title="Total de festas">
-                        <div class="kpi-icon"><i data-feather="list"></i></div>
-                        <div class="kpi-body">
-                            <span class="kpi-num" id="dash-total">0</span>
-                            <span class="kpi-lbl">Total Festas</span>
-                        </div>
-                    </div>
-                    <div class="kpi-card kpi-purple" onclick="navTo('tasks')" title="Ver tarefas">
-                        <div class="kpi-icon"><i data-feather="check-square"></i></div>
-                        <div class="kpi-body">
-                            <span class="kpi-num" id="dash-ativas">0</span>
-                            <span class="kpi-lbl">Tarefas Abertas</span>
-                        </div>
-                    </div>
-                    <div class="kpi-card kpi-gray" onclick="navTo('parties')" title="Ver realizadas">
-                        <div class="kpi-icon"><i data-feather="award"></i></div>
-                        <div class="kpi-body">
-                            <span class="kpi-num" id="dash-realizadas">0</span>
-                            <span class="kpi-lbl">Realizadas</span>
-                        </div>
-                    </div>
-                </div>
+<section data-v="ideias">
+<div class="g2">
+<div class="card"><h2>O que postar</h2><div id="iPost"></div></div>
+<div class="card"><h2>O que oferecer aos clientes</h2><div id="iOf"></div></div>
+</div>
+<div class="card" style="margin-top:18px"><h2>Pedir mais ideias para o Claude</h2><p class="muted">Copia um pedido pronto, já com os números das suas festas. É só colar numa conversa com o Claude.</p>
+<div class="row"><select id="aiT" style="flex:1 1 220px"><option value="posts">10 ideias de posts para o Instagram</option><option value="ofertas">Ofertas e pacotes para vender mais</option><option value="meses">Como encher os meses fracos</option><option value="legenda">Legenda pronta para o próximo post</option></select><button class="pri" id="aiGo">Copiar pedido</button></div>
+<pre class="ai" id="aiOut" hidden></pre></div>
+</section>
+</main>
 
-                <!-- NEXT PARTY SPOTLIGHT -->
-                <div id="dash-spotlight"></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="modal">
+<div class="row" style="justify-content:space-between"><h2 id="mT" style="margin:0">Nova festa</h2><button class="ghost" id="mX" aria-label="Fechar">Fechar</button></div>
+<div class="fg" style="margin-top:12px">
+<label>Cliente<input id="eCli" placeholder="Nome da mãe/pai/noivos"></label>
+<label>Criança / aniversariante<input id="eCri"></label>
+<label>Tipo de evento<input id="eTipo" list="tipos" placeholder="Recreação infantil"></label>
+<label>Data da festa<input type="date" id="eDF"></label>
+<label>Data do fechamento<input type="date" id="eDC"></label>
+<label>Local / bairro<input id="eLoc" list="locs" placeholder="Campo Grande"></label>
+<label>Horas de festa<select id="eHr"><option value="">—</option><option value="2">2 horas</option><option value="3">3 horas</option><option value="4">4 horas</option><option value="5">5 horas</option><option value="6">6 horas</option></select></label>
+<label>Situação<select id="eSt"><option value="confirmada">Confirmada</option><option value="orcamento">Orçamento (ainda não fechou)</option><option value="cancelada">Cancelada</option></select></label>
+</div>
+<datalist id="tipos"></datalist><datalist id="locs"></datalist>
+<h3 style="margin-top:16px">Valor cobrado</h3>
+<div class="pre" id="prePac"></div>
+<div class="fg"><label>Valor total (R$)<input id="eVal" type="number" inputmode="decimal" min="0" step="0.01"></label><label>Sinal recebido (R$)<input id="eSin" type="number" inputmode="decimal" min="0" step="0.01"></label><label class="ck" style="align-self:end;min-height:44px"><input type="checkbox" id="eQ">Cliente já pagou tudo</label></div>
+<h3 style="margin-top:16px">Gastos desta festa</h3>
+<div class="pre c" id="preCus"></div>
+<div id="eCus"></div>
+<div class="res"><div><small>Valor</small><span class="num" id="rV">R$ 0</span></div><div><small>Gastos</small><span class="num" id="rG">R$ 0</span></div><div class="sb"><small>Sobra pra você</small><span class="num" id="rS">R$ 0</span></div></div>
+<label>Observações<textarea id="eObs"></textarea></label>
+<p class="note" id="eErr" role="alert"></p>
+<div class="row" style="justify-content:space-between;margin-top:10px"><div class="row"><button class="del" id="eDel">Excluir</button><button class="del" id="eDelOk" hidden>Confirmar exclusão</button></div><div class="row"><button class="ghost" id="eDup">Duplicar</button><button class="pri" id="eSave">Salvar festa</button></div></div>
+</div></div>
 
-                <!-- MAIN GRID: próximas + ações -->
-                <div class="dash-main-grid">
-                    <!-- Lista completa de próximas festas -->
-                    <div class="dash-col-main">
-                        <div class="dash-section-head">
-                            <h3 class="section-title" style="margin:0">📅 Próximas Festas</h3>
-                            <button class="dash-link-btn" onclick="navTo('parties')">Ver todas <i data-feather="arrow-right"></i></button>
-                        </div>
-                        <div id="dashboard-preview-list"></div>
-                    </div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>'R$ '+(Math.round(+n||0)).toLocaleString('pt-BR');
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const hoje=new Date();const HJ=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+const CATS=['Recreadores','Transporte','Oficina','Material','Alimentação','Extra'];
+const PAC=[['Recreação 3h',690],['+1h extra',140],['+1 recreador (35+ crianças)',100],['Deslocamento',80],['Espaço Kids casamento 4h',650],['Oficina Slime',150],['Oficina Miçanga',150],['Oficina Pintura em tela (10)',180],['Oficina Jardinagem (10)',180],['Oficina Ecobag (10)',200],['Pintura artística 2h',280]];
+const PCU=[['Recreadores','Kevin',170],['Transporte','Uber',50],['Recreadores','Looh / Kevin',220],['Recreadores','Beatriz / Kevin',300],['Transporte','Meu carro',50],['Transporte','Uber (longe)',200],['Oficina','Material oficina',150],['Material','Material',100],['Alimentação','Lanche equipe',40]];
+let F=[],C=[],db=null,user=null,cur=null,calM=null,ano=hoje.getFullYear(),modo='festa',pacAdd=0;
+try{modo=localStorage.getItem('aa_modo')||'festa'}catch(e){}
+$('#modo').value=modo;
 
-                    <!-- Coluna lateral -->
-                    <div class="dash-col-side">
-                        <!-- Ações rápidas -->
-                        <h3 class="section-title">⚡ Ações Rápidas</h3>
-                        <div class="dash-quick-list">
-                            <button class="dash-quick-item" onclick="navTo('parties'); setTimeout(()=>openPartyModal(),300)">
-                                <i data-feather="plus-circle"></i><span>Nova Festa</span>
-                            </button>
-                            <button class="dash-quick-item" onclick="navTo('tasks'); setTimeout(()=>openTaskModal(),300)">
-                                <i data-feather="check-square"></i><span>Nova Tarefa</span>
-                            </button>
-                            <button class="dash-quick-item" onclick="navTo('calendar')">
-                                <i data-feather="calendar"></i><span>Calendário</span>
-                            </button>
-                            <button class="dash-quick-item" onclick="navTo('settings')">
-                                <i data-feather="settings"></i><span>Configurações</span>
-                            </button>
-                        </div>
+const gasto=f=>(f.custos||[]).reduce((a,c)=>a+(+c.valor||0),0);
+const sobra=f=>(+f.valor||0)-gasto(f);
+const ativa=f=>f.status!=='orcamento'&&f.status!=='cancelada';
+const dref=f=>modo==='fech'?(f.dataFechamento||f.dataFesta):f.dataFesta;
+const doAno=f=>(dref(f)||'').startsWith(String(ano));
+const passou=f=>(f.dataFesta||'')<=HJ;
+const falta=f=>f.quitado?0:Math.max(0,(+f.valor||0)-(+f.sinal||0));
+const fdt=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'—';
+const norm=s=>(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const cap=s=>{s=(s||'').trim();return s?s[0].toUpperCase()+s.slice(1):''};
+const by=(arr,k)=>{const m=new Map();for(const x of arr){const key=k(x);if(!key)continue;const e=m.get(norm(key))||{n:key,a:[]};e.a.push(x);m.set(norm(key),e)}return [...m.values()]};
 
-                        <!-- Festas realizadas recentes -->
-                        <h3 class="section-title" style="margin-top:1.25rem">✅ Últimas Realizadas</h3>
-                        <div id="dash-realizadas-list"></div>
+function hb(el,rows,fmt=v=>v){const mx=Math.max(1,...rows.map(r=>r[1]));el.innerHTML=rows.length?rows.map(r=>`<div class="hb"><span>${esc(r[0])}</span><div class="tr"><span style="width:${(r[1]/mx*100).toFixed(1)}%;${r[2]?'background:'+r[2]:''}"></span></div><span class="x">${esc(fmt(r[1]))}</span></div>`).join(''):'<p class="muted">Nada lançado ainda.</p>'}
+function kpi(el,arr){el.innerHTML=arr.map(k=>`<div class="card kpi"><div class="l">${esc(k[0])}</div><div class="num">${esc(k[1])}</div><div class="s">${esc(k[2]||'')}</div></div>`).join('')}
+function festRow(f){const d=new Date(f.dataFesta+'T12:00');const dias=Math.round((d-new Date(HJ+'T12:00'))/864e5);
+return `<button class="fest" data-id="${esc(f.id)}"><div class="d"><b>${esc(f.dataFesta.slice(8,10))}</b>${esc(MES[+f.dataFesta.slice(5,7)-1]||'')}</div><div><strong>${esc(f.cliente)}</strong>${f.crianca?' · '+esc(f.crianca):''}<br><span class="muted">${esc(cap(f.tipo)||'Festa')}${f.horas?' · '+esc(f.horas)+'h':''}${f.local?' · '+esc(cap(f.local)):''}</span><br>${dias>=0?`<span class="tag b">${dias===0?'hoje':dias===1?'amanhã':'em '+dias+' dias'}</span>`:''}${falta(f)?`<span class="tag w">receber ${R(falta(f))}</span>`:'<span class="tag ok">pago</span>'}${!(f.custos||[]).length?'<span class="tag w">sem gastos</span>':''}${f.status==='orcamento'?'<span class="tag">orçamento</span>':''}</div><div class="r">${R(f.valor)}<br><b>${R(sobra(f))}</b></div></button>`}
 
-                        <!-- Insights Mensais -->
-                        <div class="dash-insights-container">
-                            <h3 class="section-title" style="margin-top:2rem; display:flex; justify-content:space-between; align-items:center;">
-                                <span>📈 Insights Evolução</span>
-                                <span id="insights-trend" style="font-size:0.75rem; color:var(--accent); font-weight:700;"></span>
-                            </h3>
-                            <div class="insights-chart" id="dash-insights-chart">
-                                <!-- Gerado via JS -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+function render(){
+const A=F.filter(f=>ativa(f)&&doAno(f));
+const real=A.filter(passou),fut=A.filter(f=>!passou(f));
+const fat=A.reduce((a,f)=>a+(+f.valor||0),0),gst=A.reduce((a,f)=>a+gasto(f),0);
+const comp=C.filter(c=>(c.data||'').startsWith(String(ano))).reduce((a,c)=>a+(+c.valor||0),0);
+const lucro=fat-gst-comp,lucroR=real.reduce((a,f)=>a+sobra(f),0)-comp;
+const semC=A.filter(f=>!(f.custos||[]).length);
+$('#ttl').textContent='Controle de festas '+ano;
+$('#kLucro').textContent=R(lucro);
+const com=A.filter(f=>(f.custos||[]).length),gm=com.length?com.reduce((a,f)=>a+gasto(f),0)/com.length:0,est=lucro-semC.length*gm;
+$('#kLucroS').innerHTML=`<b>A conta:</b> ${R(fat)} cobrados nas festas − ${R(gst+comp)} de gastos lançados = ${R(lucro)}`+(semC.length?`<br><b>⚠ Atenção:</b> ${semC.length} festas ainda estão sem gastos lançados, então esse valor está maior do que o real. Se elas tiverem o gasto médio das outras (${R(gm)}), a sobra real fica perto de <b>${R(est)}</b>.`:'');
+const mN=hoje.getMonth(),AM=A.filter(f=>+dref(f).slice(5,7)-1===mN&&+dref(f).slice(0,4)===hoje.getFullYear());
+$('#kHs').innerHTML=`<div><span>${MESL[mN]}</span><b>${R(AM.reduce((a,f)=>a+sobra(f),0))}</b><span>${AM.length} festas</span></div><div><span>Média por mês</span><b>${R(lucroR/(ano===hoje.getFullYear()?mN+1:12))}</b><span>até ${ano===hoje.getFullYear()?MESL[mN].toLowerCase():'dezembro'}</span></div>`;
+const recv=A.reduce((a,f)=>a+falta(f),0);
+const rec=A.reduce((a,f)=>a+(f.quitado?(+f.valor||0):Math.min(+f.valor||0,+f.sinal||0)),0);
+kpi($('#kpis'),[['Total cobrado',R(fat),'soma do valor das '+A.length+' festas do ano, incluindo as que ainda vão acontecer'],['Já recebido',R(rec),'sinais + festas pagas'],['Gastos lançados',R(gst+comp),semC.length?'faltam gastos de '+semC.length+' festas':fat?Math.round((gst+comp)/fat*100)+'% do cobrado':''],['Ticket médio',R(A.length?fat/A.length:0),'por festa'],['Sobra média por festa',R(A.length?lucro/A.length:0),''],['Falta receber',R(recv),A.filter(falta).length+' clientes com saldo']]);
+// chart
+const ms=Array.from({length:12},(_,i)=>({r:0,g:0,p:0,n:0}));
+for(const f of A){const m=+dref(f).slice(5,7)-1;if(!ms[m])continue;ms[m].n++;if(passou(f)){ms[m].r+=sobra(f);ms[m].g+=gasto(f)}else ms[m].p+=+f.valor||0}
+for(const c of C){if((c.data||'').startsWith(String(ano))){const m=+c.data.slice(5,7)-1;if(ms[m])ms[m].g+=+c.valor||0,ms[m].r-=+c.valor||0}}
+const mx=Math.max(1,...ms.map(m=>Math.max(0,m.r)+m.g+m.p));
+$('#chart').innerHTML=ms.map((m,i)=>`<div class="col" data-m="${i}" title="${MESL[i]}: ${m.n} festas · sobrou ${R(m.r)} · gastos ${R(m.g)}${m.p?' · previsto '+R(m.p):''}"><div class="v">${m.n?R(Math.max(0,m.r)+m.p).replace('R$ ',''):''}</div>${m.p?`<div class="bar f" style="height:${m.p/mx*100}%"></div>`:''}<div class="bar g" style="height:${m.g/mx*100}%;${m.p?'':'border-radius:6px 6px 0 0'}"></div><div class="bar" style="height:${Math.max(0,m.r)/mx*100}%;border-radius:0"></div><div class="m">${MES[i]}</div></div>`).join('');
+// próximas
+const prox=F.filter(f=>f.status!=='cancelada'&&!passou(f)).sort((a,b)=>a.dataFesta<b.dataFesta?-1:1).slice(0,6);
+$('#prox').innerHTML=prox.length?prox.map(festRow).join(''):'<p class="muted">Nenhuma festa marcada ainda. Bora vender! 🎈</p>';
+// alerts
+const al=[];
+const atras=F.filter(f=>ativa(f)&&passou(f)&&falta(f));
+if(atras.length)al.push(`<b>${atras.length} festa(s) já aconteceram e ainda constam com saldo</b> (${R(atras.reduce((a,f)=>a+falta(f),0))}). Marque "já pagou tudo" se já recebeu: ${atras.slice(0,5).map(f=>esc(f.cliente)).join(', ')}.`);
+const semp=F.filter(f=>ativa(f)&&!passou(f)&&falta(f)&&(new Date(f.dataFesta)-new Date(HJ))/864e5<=7);
+if(semp.length)al.push(`<b>Cobrar os 50% restantes</b> (1 dia antes): ${semp.map(f=>esc(f.cliente)+' — '+R(falta(f))).join(', ')}.`);
+if(semC.length)al.push(`<b>${semC.length} festas sem gastos lançados</b> — o lucro delas aparece maior do que é. Abra e lance recreadores e transporte.`);
+const orc=F.filter(f=>f.status==='orcamento');if(orc.length)al.push(`<b>${orc.length} orçamento(s) aguardando retorno:</b> ${orc.map(f=>esc(f.cliente)).join(', ')}.`);
+const semsin=F.filter(f=>ativa(f)&&!passou(f)&&!(+f.sinal)&&!f.quitado);if(semsin.length)al.push(`<b>Sem sinal anotado:</b> ${semsin.map(f=>esc(f.cliente)).join(', ')}. Confirme se o sinal de 50% já entrou.`);
+$('#alerts').innerHTML=al.length?al.map(a=>`<div class="alert">${a}</div>`).join(''):'<p class="muted">Tudo em dia! ✨</p>';
+renderFestas();renderCal();renderGastos(A,comp);renderMet(A);renderIdeias(A);
+}
 
-            <!-- Seção: Festas -->
-            <section id="parties" class="content-section">
-                <header class="section-header">
-                    <div
-                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                        <div>
-                            <h1>Festas</h1>
-                            <p>Gerencie todas as festas</p>
-                        </div>
-                        <button class="quick-btn primary" onclick="openPartyModal()">
-                            <i data-feather="plus"></i>
-                            Nova Festa
-                        </button>
-                    </div>
+function renderFestas(){
+const q=norm($('#busca').value),mm=$('#fMes').value,st=$('#fSt').value;
+let L=F.filter(f=>(dref(f)||'').startsWith(String(ano)));
+if(mm!=='')L=L.filter(f=>+dref(f).slice(5,7)-1===+mm);
+if(q)L=L.filter(f=>norm([f.cliente,f.crianca,f.local,f.tipo,f.obs].join(' ')).includes(q));
+if(st==='fut')L=L.filter(f=>!passou(f)&&ativa(f));else if(st==='pas')L=L.filter(f=>passou(f)&&ativa(f));else if(st==='rec')L=L.filter(f=>ativa(f)&&falta(f));else if(st==='sc')L=L.filter(f=>!(f.custos||[]).length);else if(st)L=L.filter(f=>f.status===st);
+L.sort((a,b)=>a.dataFesta<b.dataFesta?-1:1);
+const at=L.filter(ativa);
+kpi($('#fTot'),[['Festas',at.length,L.length-at.length?(L.length-at.length)+' orçamento/cancelada':''],['Valor',R(at.reduce((a,f)=>a+(+f.valor||0),0))],['Gastos',R(at.reduce((a,f)=>a+gasto(f),0))],['Sobrou',R(at.reduce((a,f)=>a+sobra(f),0))]]);
+$('#tb').innerHTML=L.length?L.map(f=>`<tr data-id="${esc(f.id)}"><td>${esc(fdt(f.dataFesta))}</td><td><strong>${esc(f.cliente)}</strong></td><td>${esc(cap(f.tipo))}</td><td>${f.horas?esc(f.horas)+'h':''}</td><td>${esc(cap(f.local))}</td><td class="n">${R(f.valor)}</td><td class="n">${(f.custos||[]).length?R(gasto(f)):'<span class="tag w">lançar</span>'}</td><td class="n"><strong>${R(sobra(f))}</strong></td><td>${f.status==='orcamento'?'<span class="tag">orçamento</span>':f.status==='cancelada'?'<span class="tag">cancelada</span>':falta(f)?`<span class="tag w">falta ${R(falta(f))}</span>`:'<span class="tag ok">pago</span>'}</td></tr>`).join(''):'<tr><td colspan="9" class="muted">Nenhuma festa com esses filtros.</td></tr>';
+}
 
-                    <div class="filter-toolbar">
-                        <div class="search-box">
-                            <i data-feather="search"></i>
-                            <input type="text" id="party-search" placeholder="Buscar por nome, responsável...">
-                        </div>
-                        <div class="filter-group">
-                            <button class="filter-chip active" data-filter="proximas">Próximas</button>
-                            <button class="filter-chip" data-filter="confirmada">Confirmadas</button>
-                            <button class="filter-chip" data-filter="pendente">Pendentes</button>
-                            <button class="filter-chip" data-filter="realizada">Realizadas</button>
-                            <button class="filter-chip" data-filter="all">Todas</button>
-                        </div>
-                    </div>
-                </header>
-                <div class="card-list" id="lista-festas">
-                    <!-- Preenchido via JS -->
-                </div>
-            </section>
+function renderCal(){
+if(!calM)calM=[hoje.getFullYear(),hoje.getMonth()];
+const [y,m]=calM;$('#cTit').textContent=MESL[m]+' '+y;$('#cMesT').textContent='Festas de '+MESL[m];
+const first=new Date(y,m,1),st=first.getDay(),dim=new Date(y,m+1,0).getDate();
+let h=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<div class="h">${d}</div>`).join('');
+const tot=Math.ceil((st+dim)/7)*7;
+for(let i=0;i<tot;i++){const d=new Date(y,m,1-st+i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fs=F.filter(f=>f.dataFesta===k&&f.status!=='cancelada');
+h+=`<div class="c${d.getMonth()!==m?' o':''}${k===HJ?' t':''}"><span class="dn">${d.getDate()}</span>${fs.map(f=>`<button class="chip${f.status==='orcamento'?' q':passou(f)?' p':''}" data-id="${esc(f.id)}">${esc(f.cliente)}</button>`).join('')}</div>`}
+$('#cal').innerHTML=h;
+const L=F.filter(f=>f.status!=='cancelada'&&(f.dataFesta||'').startsWith(y+'-'+String(m+1).padStart(2,'0'))).sort((a,b)=>a.dataFesta<b.dataFesta?-1:1);
+$('#cList').innerHTML=L.length?L.map(festRow).join('')+`<p class="note">Total do mês: ${R(L.filter(ativa).reduce((a,f)=>a+(+f.valor||0),0))} cobrados · ${R(L.filter(ativa).reduce((a,f)=>a+sobra(f),0))} sobram pra você</p>`:'<p class="muted">Nenhuma festa neste mês — ótima hora para uma promoção.</p>';
+}
 
-            <!-- Seção: Tarefas -->
-            <section id="tasks" class="content-section">
-                <header class="section-header">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <h1>Tarefas</h1>
-                            <p>Checklist de organização</p>
-                        </div>
-                        <button class="quick-btn primary" onclick="openTaskModal()">
-                            <i data-feather="plus"></i>
-                            Nova Tarefa
-                        </button>
-                    </div>
-                </header>
-                <!-- KANBAN BOARD -->
-                <div class="kanban-board">
-                    <div class="kanban-col">
-                        <div class="kanban-header">
-                            <span class="kanban-dot dot-todo"></span>
-                            <h3 class="kanban-title">A Fazer</h3>
-                            <span class="kanban-count" id="count-todo">0</span>
-                        </div>
-                        <div class="kanban-list" id="lista-tarefas-pendentes" ondrop="dropTask(event)" ondragover="allowDropTask(event)">
-                            <!-- Preenchido via JS -->
-                        </div>
-                    </div>
+function renderGastos(A,comp){
+const all=A.flatMap(f=>(f.custos||[]).map(c=>({...c,f})));
+const tot=all.reduce((a,c)=>a+(+c.valor||0),0);
+const cat={};for(const c of all)cat[c.cat||'Extra']=(cat[c.cat||'Extra']||0)+(+c.valor||0);if(comp)cat['Compras gerais']=comp;
+const rec=all.filter(c=>c.cat==='Recreadores'),trp=all.filter(c=>c.cat==='Transporte');
+const com=A.filter(f=>(f.custos||[]).length);
+kpi($('#gK'),[['Gastos com festas',R(tot),com.length+' festas com gastos lançados'],['Recreadores',R(rec.reduce((a,c)=>a+(+c.valor||0),0)),'média '+R(rec.length?rec.reduce((a,c)=>a+(+c.valor||0),0)/new Set(rec.map(c=>c.f.id)).size:0)+' por festa'],['Transporte',R(trp.reduce((a,c)=>a+(+c.valor||0),0)),trp.length+' lançamentos'],['Compras gerais',R(comp),'']]);
+hb($('#gCat'),Object.entries(cat).sort((a,b)=>b[1]-a[1]),R);
+const pes={};for(const c of rec){const ns=(c.desc||'Sem nome').split(/\s*(?:\/|,|&|\be\b)\s*/i).map(s=>s.trim()).filter(Boolean);for(const n of ns){const k=cap(n.toLowerCase());pes[k]=(pes[k]||0)+(+c.valor||0)/ns.length}}
+hb($('#gRec'),Object.entries(pes).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,'var(--blue)']),R);
+const ub=trp.filter(c=>/uber|99|app/i.test(c.desc)),cr=trp.filter(c=>!/uber|99|app/i.test(c.desc));
+const av=a=>a.length?a.reduce((s,c)=>s+(+c.valor||0),0)/a.length:0;
+$('#gTr').innerHTML=`<div class="grid"><div class="kpi"><div class="l">Uber / app</div><div class="num">${R(av(ub))}</div><div class="s">média por festa · ${ub.length} vezes</div></div><div class="kpi"><div class="l">Meu carro</div><div class="num">${R(av(cr))}</div><div class="s">média por festa · ${cr.length} vezes</div></div></div>${ub.length&&cr.length&&av(ub)>av(cr)?`<p>Cada festa de Uber custa em média <b>${R(av(ub)-av(cr))} a mais</b>. Cobre deslocamento maior para regiões onde você precisa ir de Uber.</p>`:''}`;
+const L=[...C].sort((a,b)=>(b.data||'')<(a.data||'')?-1:1);
+$('#cpT').innerHTML=L.length?L.map(c=>`<tr><td>${esc(fdt(c.data))}</td><td>${esc(c.desc)} <span class="tag b">${esc(c.cat)}</span></td><td class="n">${R(c.valor)}</td><td class="n"><button class="del" data-cdel="${esc(c.id)}" style="min-height:36px;padding:4px 12px">Excluir</button></td></tr>`).join(''):'<tr><td colspan="4" class="muted">Nenhuma compra lançada.</td></tr>';
+}
 
-                    <div class="kanban-col">
-                        <div class="kanban-header">
-                            <span class="kanban-dot dot-done"></span>
-                            <h3 class="kanban-title">Concluídas</h3>
-                            <span class="kanban-count" id="count-done">0</span>
-                        </div>
-                        <div class="kanban-list" id="lista-tarefas-feitas" ondrop="dropTask(event)" ondragover="allowDropTask(event)">
-                            <!-- Preenchido via JS -->
-                        </div>
-                    </div>
-                </div>
-            </section>
+function renderMet(A){
+const loc=by(A,f=>cap(f.local)).map(e=>[e.n,e.a.length]).sort((a,b)=>b[1]-a[1]);
+const sl=A.filter(f=>!f.local).length;
+hb($('#mLoc'),sl?[...loc,['Sem local',sl,'var(--line)']]:loc,v=>v+(v===1?' festa':' festas'));
+const tp=by(A,f=>cap(f.tipo)||'Sem tipo').map(e=>{const cc=e.a.filter(f=>(f.custos||[]).length);return [e.n,e.a.length,e.a.reduce((s,f)=>s+(+f.valor||0),0)/e.a.length,cc.length?cc.reduce((s,f)=>s+sobra(f),0)/cc.length:null]}).sort((a,b)=>b[1]-a[1]);
+$('#mTipo').innerHTML=tp.map(t=>`<tr><td>${esc(t[0])}</td><td class="n">${t[1]}</td><td class="n">${R(t[2])}</td><td class="n">${t[3]==null?'—':R(t[3])}</td></tr>`).join('');
+const vs=Array(12).fill(0),vv=Array(12).fill(0);for(const f of F.filter(f=>ativa(f)&&(f.dataFechamento||'').startsWith(String(ano)))){const m=+f.dataFechamento.slice(5,7)-1;vs[m]++;vv[m]+=+f.valor||0}
+hb($('#mVend'),vs.map((n,i)=>[MESL[i],n,'var(--yel)']).filter((r,i)=>i<=(ano===hoje.getFullYear()?hoje.getMonth():11)),v=>v+(v===1?' fechada':' fechadas'));
+const ant=A.filter(f=>f.dataFechamento).map(f=>(new Date(f.dataFesta)-new Date(f.dataFechamento))/864e5).filter(d=>d>=0);
+const antM=ant.length?Math.round(ant.reduce((a,b)=>a+b,0)/ant.length):0;
+const sab=A.filter(f=>[0,6].includes(new Date(f.dataFesta+'T12:00').getDay())).length;
+const com=A.filter(f=>(f.custos||[]).length),marg=com.length?com.reduce((a,f)=>a+sobra(f),0)/com.reduce((a,f)=>a+(+f.valor||0),0):0;
+kpi($('#mK'),[['Antecedência média',antM+' dias','entre fechar e a festa'],['Margem real',Math.round(marg*100)+'%','nas festas com gastos lançados'],['Fim de semana',A.length?Math.round(sab/A.length*100)+'%':'—','das festas são sáb/dom'],['Região campeã',loc[0]?loc[0][0]:'—',loc[0]?loc[0][1]+' festas':'']]);
+const ins=[];
+const base=690,abaixo=A.filter(f=>/recrea/i.test(f.tipo||'')&&(+f.valor||0)<base);
+if(abaixo.length)ins.push(['Preço abaixo da tabela',`${abaixo.length} recreações saíram abaixo dos ${R(base)} da proposta 2026. Antes de dar desconto, ofereça trocar por algo de custo baixo (ex.: bolhas de sabão, pintura na mãozinha) em vez de baixar o valor.`]);
+const recM=com.length?com.reduce((a,f)=>a+(f.custos||[]).filter(c=>c.cat==='Recreadores').reduce((s,c)=>s+(+c.valor||0),0),0)/com.length:0;
+if(recM)ins.push(['Custo de equipe',`Você paga em média ${R(recM)} de recreadores por festa. Uma festa de ${R(base)} deixa cerca de ${R(base-recM)} antes do transporte — use isso como piso para negociar.`]);
+const fr=vs.map((n,i)=>[n,i]).filter(([n,i])=>i<=hoje.getMonth()&&n<=1).map(([,i])=>MESL[i]);
+if(fr.length)ins.push(['Meses com poucas vendas',`Você fechou 1 ou nenhuma festa em ${fr.join(', ')}. Programe promoções 30–60 dias antes desses meses.`]);
+if(antM)ins.push(['Quando divulgar',`Clientes fecham em média ${antM} dias antes da festa. Para lotar um mês, comece a divulgar uns ${Math.max(15,Math.round(antM/7)*7+7)} dias antes dele.`]);
+if(loc[0])ins.push(['Onde você é forte',`${loc[0][0]} lidera com ${loc[0][1]} festas. Peça avaliações e fotos dessas clientes e marque o bairro nos posts.`]);
+const cas=A.filter(f=>/casam/i.test(f.tipo||''));if(cas.length)ins.push(['Casamentos',`${cas.length} casamentos no ano com ticket médio de ${R(cas.reduce((a,f)=>a+(+f.valor||0),0)/cas.length)}. O Espaço Kids de 4h está na tabela por R$ 650 + deslocamento — vale ter um perfil/destaque só para noivas.`]);
+$('#mIns').innerHTML=ins.map(i=>`<div class="idea"><b>${esc(i[0])}</b><p>${esc(i[1])}</p></div>`).join('');
+}
 
-            <!-- Seção: Calendário -->
-            <section id="calendar" class="content-section">
-                <header class="section-header">
-                    <h1>Calendário</h1>
-                    <p>Visualize suas festas agendadas</p>
-                </header>
+function renderIdeias(A){
+const loc=by(A,f=>cap(f.local)).sort((a,b)=>b.a.length-a.a.length).slice(0,3).map(e=>e.n);
+const m=hoje.getMonth();
+const saz=[[0,'Férias: colônia de férias em condomínio'],[1,'Carnaval kids: bloquinho na festa'],[2,'Volta às aulas: oficina de ecobag para levar à escola'],[3,'Páscoa: caça aos ovos na recreação'],[4,'Dia das Mães: oficina de jardinagem com presente para a mãe'],[5,'Festa junina: gincana caipira'],[6,'Férias de julho: pacote 3h + oficina'],[7,'Dia dos Pais: pintura em tela com presente'],[8,'Primavera: oficina de jardinagem com suculentas'],[9,'Dia das Crianças: combo criativo com 10% off'],[10,'Natal: especial de Natal com a equipe caracterizada'],[11,'Natal e Réveillon: espaço kids para confraternizações']];
+const ps=[
+['Bastidores: “Como montamos a festa”','Vídeo rápido montando o tapete lúdico, as mesinhas e a mesa criativa. Termine com a festa cheia de crianças.'],
+['Antes × depois do espaço','Foto do local vazio e depois montado. Ótimo para salão de festas e área de condomínio.'],
+['Oficina em destaque',`Mostre uma oficina por semana (Slime, Miçanga, Ecobag, Pintura em tela, Jardinagem) com o que a criança leva para casa.`],
+['Cantoria com violão','Reels da roda de música (como na foto de vocês cantando com as crianças). Legenda: “Quer essa experiência na festa do seu filho?”.'],
+['Depoimento de mãe','Peça um áudio ou print das clientes das últimas festas e publique (com autorização).'],
+['Para os pais','“Enquanto as crianças brincam, você aproveita a festa” — foco no descanso dos pais em casamentos e aniversários.'],
+[saz[m][1],'Tema do mês para puxar vendas agora.'],[saz[(m+1)%12][1],'Comece já a divulgar o tema do próximo mês.']];
+if(loc.length)ps.push(['Atendemos na sua região',`Post com mapa e fotos de festas em ${loc.join(', ')} — as regiões onde você mais fez festas.`]);
+$('#iPost').innerHTML=ps.map(p=>`<div class="idea"><b>${esc(p[0])}</b><p>${esc(p[1])}</p></div>`).join('');
+const of=[['Combo Criativo','Recreação + 2 oficinas = 10% off e +1h grátis. Sugira Miçanga + Ecobag ou Jardinagem + Slime.'],['Upgrade de 1 hora','No dia da confirmação, ofereça +1h por R$ 140 — custo baixo para você, aumenta o ticket.'],['Pintura artística','R$ 280 junto com a recreação. Ótimo para festas de 5+ anos.'],['Espaço Kids para casamento','4h com 2 recreadores por R$ 650. Ofereça para cerimonialistas e salões parceiros.'],['Pagamento à vista','5% de desconto no Pix na reserva: garante o caixa antes da festa.'],['Indique uma amiga','Cliente que indicar ganha uma oficina de Slime na próxima festa.'],['Pacote condomínio','Festas em áreas comuns: proponha datas fixas mensais para o síndico.']];
+$('#iOf').innerHTML=of.map(p=>`<div class="idea"><b>${esc(p[0])}</b><p>${esc(p[1])}</p></div>`).join('');
+}
 
-                <div class="calendar-container">
-                    <!-- Esquerda: Calendário Mensal -->
-                    <div class="card calendar-column-left">
-                        <div class="calendar-header">
-                            <button class="cal-nav-btn" id="prev-month">
-                                <i data-feather="chevron-left"></i>
-                            </button>
-                            <h2 id="calendar-title">Janeiro 2026</h2>
-                            <button class="cal-nav-btn" id="next-month">
-                                <i data-feather="chevron-right"></i>
-                            </button>
-                        </div>
+// ---------- modal ----------
+function custoLine(c={cat:'Recreadores',desc:'',valor:''}){const d=document.createElement('div');d.className='cl';
+d.innerHTML=`<select aria-label="Categoria">${CATS.map(k=>`<option${k===c.cat?' selected':''}>${k}</option>`).join('')}</select><input class="dsc" aria-label="Descrição" placeholder="Quem / o quê"><input type="number" inputmode="decimal" min="0" step="0.01" aria-label="Valor" placeholder="R$"><button aria-label="Remover gasto">×</button>`;
+d.querySelector('.dsc').value=c.desc||'';d.querySelector('input[type=number]').value=c.valor??'';$('#eCus').appendChild(d);calc()}
+function readCus(){return [...$('#eCus').children].map(d=>({cat:d.querySelector('select').value,desc:d.querySelector('.dsc').value.trim(),valor:+d.querySelector('input[type=number]').value||0})).filter(c=>c.valor||c.desc)}
+function calc(){const v=+$('#eVal').value||0,g=readCus().reduce((a,c)=>a+c.valor,0);$('#rV').textContent=R(v);$('#rG').textContent=R(g);$('#rS').textContent=R(v-g)}
+function abrir(f){cur=f||null;$('#mT').textContent=f?'Editar festa — '+f.cliente:'Nova festa';
+const x=f||{cliente:'',crianca:'',tipo:'Recreação infantil',dataFesta:'',dataFechamento:HJ,local:'',horas:3,status:'confirmada',valor:'',sinal:'',quitado:false,custos:[],obs:''};
+$('#eCli').value=x.cliente||'';$('#eCri').value=x.crianca||'';$('#eTipo').value=x.tipo||'';$('#eDF').value=x.dataFesta||'';$('#eDC').value=x.dataFechamento||'';$('#eLoc').value=x.local||'';$('#eSt').value=x.status||'confirmada';$('#eHr').value=x.horas?String(x.horas):'';$('#eVal').value=x.valor??'';$('#eSin').value=x.sinal??'';$('#eQ').checked=!!x.quitado;$('#eObs').value=x.obs||'';
+$('#eCus').innerHTML='';(x.custos||[]).forEach(custoLine);if(!f){custoLine({cat:'Recreadores',desc:'',valor:''});custoLine({cat:'Transporte',desc:'',valor:''})}
+$('#eDel').hidden=!f;$('#eDup').hidden=!f;$('#eDelOk').hidden=true;$('#eErr').textContent='';calc();
+$('#ov').classList.add('on');setTimeout(()=>$('#eCli').focus(),30)}
+function fechar(){$('#ov').classList.remove('on')}
+async function salvar(){
+if(!db||!user){$('#eErr').textContent='Entre na sua conta para salvar.';return}
+const d={cliente:$('#eCli').value.trim(),crianca:$('#eCri').value.trim(),tipo:$('#eTipo').value.trim(),dataFesta:$('#eDF').value,dataFechamento:$('#eDC').value,local:$('#eLoc').value.trim(),horas:+$('#eHr').value||0,status:$('#eSt').value,valor:+$('#eVal').value||0,sinal:+$('#eSin').value||0,quitado:$('#eQ').checked,custos:readCus(),obs:$('#eObs').value.trim()};
+if(!d.cliente||!d.dataFesta){$('#eErr').textContent='Preencha pelo menos o nome do cliente e a data da festa.';return}
+$('#eSave').disabled=true;
+try{const row=toRow(d);const q=cur?db.from('festas').update(row).eq('id',cur.id):db.from('festas').insert(row);const{error}=await q;if(error)throw error;fechar();await load()}catch(e){$('#eErr').textContent='Não deu para salvar agora. Tente de novo.'}
+$('#eSave').disabled=false}
 
-                        <div class="calendar-weekdays">
-                            <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
-                        </div>
-
-                        <div class="calendar-grid" id="calendar-grid">
-                            <!-- Dias gerados via JS -->
-                        </div>
-                    </div>
-
-                    <!-- Direita: Detalhes do Dia -->
-                    <div class="card calendar-column-right">
-                        <div id="day-details-content">
-                            <!-- Preenchido via JS -->
-                            <div class="empty-day-state">
-                                <h2 id="selected-date-title">Selecione uma data</h2>
-                                <p>Nenhuma festa selecionada.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Seção: Configurações -->
-            <section id="settings" class="content-section">
-                <header class="section-header">
-                    <h1>Configurações</h1>
-                    <p>Personalize seu HubFest</p>
-                </header>
-                <div class="card settings-card">
-                    <h3>Visual & Tema</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Escolha como você quer ver o HubFest.
-                    </p>
-                    <div class="settings-actions">
-                        <button class="btn-action" onclick="setTheme('dark')" id="btn-theme-dark">
-                            <i data-feather="moon"></i>
-                            Modo Escuro
-                        </button>
-                        <button class="btn-action" onclick="setTheme('light')" id="btn-theme-light">
-                            <i data-feather="sun"></i>
-                            Modo Claro
-                        </button>
-                    </div>
-                </div>
-
-                <div class="card settings-card" style="margin-top: 1.5rem;">
-                    <h3>Personalização do WhatsApp</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-                        Edite o modelo da mensagem. Use as variáveis abaixo para substituir pelos dados da festa:
-                        <br>
-                        <code
-                            style="color:var(--primary); background:rgba(255,255,255,0.1); padding:2px 4px; border-radius:4px;">[nome]</code>
-                        <code
-                            style="color:var(--primary); background:rgba(255,255,255,0.1); padding:2px 4px; border-radius:4px;">[responsavel]</code>
-                        <code
-                            style="color:var(--primary); background:rgba(255,255,255,0.1); padding:2px 4px; border-radius:4px;">[local]</code>
-                        <code
-                            style="color:var(--primary); background:rgba(255,255,255,0.1); padding:2px 4px; border-radius:4px;">[data]</code>
-                        <code
-                            style="color:var(--primary); background:rgba(255,255,255,0.1); padding:2px 4px; border-radius:4px;">[hora]</code>
-                    </p>
-                    <div class="form-group">
-                        <label>Modelo da Mensagem</label>
-                        <textarea id="config-template" rows="12" style="font-family: monospace; line-height: 1.5;"
-                            oninput="savePreferences()"></textarea>
-                    </div>
-                    <div class="settings-actions">
-                        <button class="btn-action" onclick="resetTemplate()">
-                            <i data-feather="refresh-cw"></i>
-                            Restaurar Modelo Padrão
-                        </button>
-                    </div>
-                </div>
-
-                <div class="card settings-card" style="margin-top: 1.5rem;">
-                    <h3>Backup & Segurança</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Salve seus dados ou restaure de um
-                        arquivo.</p>
-                    <div class="settings-actions">
-                        <button class="btn-action primary" onclick="exportAppData()">
-                            <i data-feather="download"></i>
-                            Exportar Backup
-                        </button>
-                        <button class="btn-action" onclick="triggerImport()">
-                            <i data-feather="upload"></i>
-                            Restaurar Backup
-                        </button>
-                        <!-- Hidden Input for File Upload -->
-                        <input type="file" id="import-file" style="display: none;" accept=".json"
-                            onchange="importAppData(this)">
-                    </div>
-                </div>
-
-                <div class="card settings-card" style="margin-top: 1.5rem;">
-                    <h3>Gerenciamento de Dados</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Controle os dados salvos localmente no
-                        seu navegador.</p>
-                    <div class="settings-actions">
-                        <button class="btn-action" onclick="reloadDemoData()">
-                            <i data-feather="refresh-cw"></i>
-                            Recarregar Dados de Exemplo
-                        </button>
-                        <button class="btn-action danger" onclick="resetAppData()">
-                            <i data-feather="trash-2"></i>
-                            Limpar Tudo (Reset)
-                        </button>
-                    </div>
-                </div>
-
-                <div class="card settings-card" style="margin-top: 1.5rem;">
-                    <h3>Sobre</h3>
-                    <p><strong>HubFest</strong> v1.0.0</p>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">
-                        Sistema de gestão de festas infantis.<br>
-                        Desenvolvido com tecnologia web moderna.
-                    </p>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <!-- MODAL OVERLAY -->
-    <div id="modal-overlay" class="modal-overlay">
-        <!-- MODAL FESTA -->
-        <div id="modal-festa" class="modal-card">
-            <h2 id="modal-festa-title">Nova Festa</h2>
-            <form id="form-festa">
-                <input type="hidden" id="festa-id">
-
-                <div class="form-group">
-                    <label>Nome da Criança/Festa</label>
-                    <input type="text" id="festa-nome" required placeholder="Ex: Julia">
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Responsável</label>
-                        <input type="text" id="festa-responsavel" placeholder="Ex: Thais">
-                    </div>
-                    <div class="form-group">
-                        <label>Telefone</label>
-                        <input type="tel" id="festa-telefone" placeholder="(21) 99999-9999">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Data</label>
-                        <input type="date" id="festa-data" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Hora</label>
-                        <input type="time" id="festa-hora" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Status</label>
-                        <select id="festa-status">
-                            <option value="neutral">Pendente</option>
-                            <option value="warning">Planejamento</option>
-                            <option value="success">Confirmada</option>
-                            <option value="dark">Realizada</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Idade (anos)</label>
-                        <input type="number" id="festa-idade" placeholder="Ex: 3">
-                    </div>
-                    <div class="form-group">
-                        <label>Qtd. Crianças</label>
-                        <input type="number" id="festa-criancas" placeholder="Ex: 20">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Local da Festa</label>
-                    <input type="text" id="festa-local" placeholder="Ex: Av. Paulista, 1000 - Salão de Festas">
-                </div>
-
-                <div class="form-group">
-                    <label>Observação</label>
-                    <textarea id="festa-obs" rows="3" placeholder="Detalhes importantes..."></textarea>
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="btn-cancel" onclick="closeModals()">Cancelar</button>
-                    <button type="submit" class="btn-submit">Salvar Festa</button>
-                </div>
-            </form>
-        </div>
-
-        <!-- MODAL TAREFA -->
-        <div id="modal-tarefa" class="modal-card">
-            <h2 id="modal-tarefa-title">Nova Tarefa</h2>
-            <form id="form-tarefa">
-                <input type="hidden" id="tarefa-id">
-
-                <div class="form-group">
-                    <label>Título da Tarefa</label>
-                    <input type="text" id="tarefa-titulo" required placeholder="Ex: Comprar descartáveis">
-                </div>
-
-                <div class="form-group">
-                    <label>Prazo / Data 🗓️ (Opcional)</label>
-                    <input type="date" id="tarefa-prazo">
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="btn-cancel" onclick="closeModals()">Cancelar</button>
-                    <button type="submit" class="btn-submit">Salvar Tarefa</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Scripts do Supabase V2 Unificados -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/data.js"></script>
-    
-    <script>
-        // ======= PORTÃO DE ACESSO REMOVIDO =======
-        // O redirecionamento para o login foi desativado a pedido do usuário.
-    </script>
-
-    <script src="js/script.js"></script>
-    <script>
-        // Inicializa os ícones do Feather
-        feather.replace();
-    </script>
+// ---------- events ----------
+$('#novo').onclick=()=>abrir();$('#mX').onclick=fechar;$('#ov').onclick=e=>{if(e.target.id==='ov')fechar()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
+$('#eCus').addEventListener('input',calc);$('#eVal').addEventListener('input',calc);
+$('#eCus').addEventListener('click',e=>{if(e.target.matches('.cl button')){e.target.parentElement.remove();calc()}});
+$('#prePac').innerHTML=PAC.map((p,i)=>`<button data-p="${i}">+ ${esc(p[0])} · ${R(p[1])}</button>`).join('')+'<button data-p="d5">− 5% à vista</button><button data-p="d10">− 10% combo</button>';
+$('#prePac').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;let v=+$('#eVal').value||0;if(k==='d5')v=v*.95;else if(k==='d10')v=v*.9;else{v+=PAC[+k][1];const nm=PAC[+k][0],h=$('#eHr');if(nm==='Recreação 3h')h.value='3';else if(/4h/.test(nm))h.value='4';else if(nm==='+1h extra')h.value=String(Math.min(6,(+h.value||3)+1))}$('#eVal').value=Math.round(v*100)/100;if(k!=='d5'&&k!=='d10'&&/Oficina|Pintura/.test(PAC[+k][0])){const o=$('#eObs');o.value=(o.value?o.value+'; ':'')+PAC[+k][0]}calc()};
+$('#preCus').innerHTML=PCU.map((p,i)=>`<button data-c="${i}">+ ${esc(p[1])} · ${R(p[2])}</button>`).join('')+'<button data-c="n">+ Outro gasto</button>';
+$('#preCus').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c;if(k==='n')custoLine({cat:'Extra',desc:'',valor:''});else{const p=PCU[+k];const empty=[...$('#eCus').children].find(d=>d.querySelector('select').value===p[0]&&!d.querySelector('.dsc').value&&!d.querySelector('input[type=number]').value);if(empty){empty.querySelector('.dsc').value=p[1];empty.querySelector('input[type=number]').value=p[2];calc()}else custoLine({cat:p[0],desc:p[1],valor:p[2]})}};
+$('#eSin').addEventListener('focus',()=>{if(!$('#eSin').value&&+$('#eVal').value)$('#eSin').value=Math.round(+$('#eVal').value/2)});
+$('#eSave').onclick=salvar;
+$('#eDel').onclick=()=>{$('#eDelOk').hidden=false;$('#eDel').hidden=true};
+$('#eDelOk').onclick=async()=>{if(!cur||!db)return;const{error}=await db.from('festas').delete().eq('id',cur.id);if(error){$('#eErr').textContent='Não deu para excluir agora.';return}fechar();await load()};
+$('#eDup').onclick=()=>{const c=cur;cur=null;$('#mT').textContent='Nova festa (cópia de '+c.cliente+')';$('#eDF').value='';$('#eDC').value=HJ;$('#eSin').value='';$('#eQ').checked=false;$('#eDel').hidden=true;$('#eDup').hidden=true};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t&&!e.target.closest('.modal')){const f=F.find(x=>x.id===t.dataset.id);if(f)abrir(f)}
+const c=e.target.closest('.col[data-m]');if(c){$('#fMes').value=c.dataset.m;location.hash='festas';renderFestas()}});
+['#busca','#fMes','#fSt'].forEach(s=>$(s).addEventListener('input',renderFestas));
+$('#fMes').innerHTML='<option value="">Todos os meses</option>'+MESL.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+$('#ano').onchange=()=>{ano=+$('#ano').value;render()};
+$('#modo').onchange=()=>{modo=$('#modo').value;try{localStorage.setItem('aa_modo',modo)}catch(e){}render()};
+$('#cPrev').onclick=()=>{let[y,m]=calM;m--;if(m<0){m=11;y--}calM=[y,m];renderCal()};
+$('#cNext').onclick=()=>{let[y,m]=calM;m++;if(m>11){m=0;y++}calM=[y,m];renderCal()};
+$('#copiar').onclick=async()=>{const rows=[['Data da festa','Fechamento','Cliente','Criança','Tipo','Horas','Local','Valor','Sinal','Gastos','Sobrou','Situação','Pago tudo']];for(const f of [...F].sort((a,b)=>a.dataFesta<b.dataFesta?-1:1))rows.push([f.dataFesta,f.dataFechamento,f.cliente,f.crianca,f.tipo,f.horas||'',f.local,f.valor,f.sinal,gasto(f),sobra(f),f.status,f.quitado?'sim':'não']);
+const t=rows.map(r=>r.map(v=>String(v??'').replace(/\t|\n/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('#copied').textContent='Copiado! Cole no Excel ou Google Planilhas.'}catch(e){$('#copied').textContent='Não foi possível copiar neste navegador.'}};
+$('#cpAdd').onclick=async()=>{const d={data:$('#cpD').value||HJ,descricao:$('#cpDs').value.trim(),cat:$('#cpC').value,valor:+$('#cpV').value||0};if(!d.descricao||!d.valor||!db)return;const{error}=await db.from('compras').insert(d);if(!error){$('#cpDs').value='';$('#cpV').value='';await load()}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cdel]');if(!b||!db)return;if(b.dataset.ok){await db.from('compras').delete().eq('id',b.dataset.cdel);await load()}else{b.dataset.ok=1;b.textContent='Confirmar'}});
+// ai
+$('#aiGo').onclick=async()=>{const out=$('#aiOut');out.hidden=false;
+const A=F.filter(f=>ativa(f)&&doAno(f));const resumo={festas:A.length,ticketMedio:Math.round(A.reduce((a,f)=>a+(+f.valor||0),0)/(A.length||1)),sobraNoAno:Math.round(A.reduce((a,f)=>a+sobra(f),0)),tipos:by(A,f=>cap(f.tipo)).map(e=>e.n+': '+e.a.length),regioes:by(A,f=>cap(f.local)).map(e=>e.n+': '+e.a.length),mes:MESL[hoje.getMonth()]};
+const pedidos={posts:'Dê 10 ideias de posts para o Instagram (formato, gancho e legenda curta).',ofertas:'Sugira 6 ofertas/pacotes para aumentar o ticket médio, com preço sugerido baseado na tabela.',meses:'Sugira um plano para encher os meses com menos festas, com ações concretas por semana.',legenda:'Escreva uma legenda pronta para um post de carrossel convidando pais a fecharem a festa, com chamada para o WhatsApp e hashtags locais.'};
+const t=`Você é consultora de marketing da Anima Art Animação, empresa de recreação infantil no Rio de Janeiro (Zona Oeste, Barra, Recreio, Campo Grande, Baixada). Serviços: recreação 3h com 2 recreadores (R$ 690, +1h R$ 140), oficinas (Slime, Miçanga, Ecobag, Pintura em tela, Jardinagem), pintura artística (R$ 280), Espaço Kids para casamento 4h (R$ 650), cantoria com violão, Combo Criativo (recreação + 2 oficinas = 10% off + 1h grátis). Dados de ${ano}: ${JSON.stringify(resumo)}. ${pedidos[$('#aiT').value]} Responda em português do Brasil, com tópicos curtos.`;
+out.textContent=t;try{await navigator.clipboard.writeText(t);$('#aiGo').textContent='Copiado! Cole no Claude'}catch(e){$('#aiGo').textContent='Selecione o texto abaixo e copie'}setTimeout(()=>{$('#aiGo').textContent='Copiar pedido'},4000)};
+$('#baixar').onclick=()=>{const rows=[['Data da festa','Fechamento','Cliente','Criança','Tipo','Horas','Local','Valor','Sinal','Gastos','Sobrou','Situação','Pago tudo']];for(const f of [...F].sort((a,b)=>a.dataFesta<b.dataFesta?-1:1))rows.push([f.dataFesta,f.dataFechamento,f.cliente,f.crianca,f.tipo,f.horas||'',f.local,f.valor,f.sinal,gasto(f),sobra(f),f.status,f.quitado?'sim':'não']);
+const csv='﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='festas-anima-art-'+ano+'.csv';document.body.appendChild(a);a.click();a.remove()};
+// routes
+function rota(){const h=(location.hash||'#painel').slice(1);const v=['painel','festas','calendario','gastos','metricas','ideias'].includes(h)?h:'painel';const bl=!!$('#st').dataset.block;document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v&&!bl));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===v))}
+addEventListener('hashchange',rota);
+function anos(){const ys=new Set([hoje.getFullYear(),...F.map(f=>+(f.dataFesta||'').slice(0,4)).filter(Boolean)]);$('#ano').innerHTML=[...ys].sort().map(y=>`<option${y===ano?' selected':''}>${y}</option>`).join('')}
+function lists(){$('#tipos').innerHTML=by(F,f=>cap(f.tipo)).map(e=>`<option value="${esc(e.n)}">`).join('');$('#locs').innerHTML=by(F,f=>cap(f.local)).map(e=>`<option value="${esc(e.n)}">`).join('')}
+// dados
+const toRow=d=>({cliente:d.cliente,crianca:d.crianca,tipo:d.tipo,data_festa:d.dataFesta||null,data_fechamento:d.dataFechamento||null,local:d.local,horas:d.horas||null,valor:d.valor,sinal:d.sinal,quitado:d.quitado,status:d.status,custos:d.custos,obs:d.obs});
+const fromRow=r=>({id:r.id,cliente:r.cliente||'',crianca:r.crianca||'',tipo:r.tipo||'',dataFesta:r.data_festa||'',dataFechamento:r.data_fechamento||'',local:r.local||'',horas:r.horas||0,valor:+r.valor||0,sinal:+r.sinal||0,quitado:!!r.quitado,status:r.status||'confirmada',custos:Array.isArray(r.custos)?r.custos:[],obs:r.obs||''});
+let primeira=true;
+async function load(){const[a,b]=await Promise.all([db.from('festas').select('*').order('data_festa'),db.from('compras').select('*')]);
+if(a.error){$('#st').hidden=false;$('#st').textContent='Não foi possível carregar as festas. Verifique a conexão.';return}
+F=a.data.map(fromRow);C=(b.data||[]).map(r=>({id:r.id,data:r.data||'',desc:r.descricao||'',cat:r.cat||'Material',valor:+r.valor||0}));
+$('#st').hidden=true;delete $('#st').dataset.block;if(primeira){primeira=false;anos()}lists();render();rota()}
+function mostrarLogin(on){$('#login').classList.toggle('on',on);$('#novo').hidden=on;$('#sair').hidden=on;document.querySelector('nav').hidden=on;if(on){$('#st').hidden=true;$('#st').dataset.block=1;rota()}}
+let criar=false;
+$('#lgSw').onclick=()=>{criar=!criar;$('#lgT').textContent=criar?'Criar conta':'Entrar';$('#lgB').textContent=criar?'Criar conta':'Entrar';$('#lgSw').textContent=criar?'Já tenho conta — entrar':'Ainda não tenho conta — criar agora';$('#lgM').textContent=''};
+$('#lgF').onsubmit=async e=>{e.preventDefault();const email=$('#lgE').value.trim(),password=$('#lgP').value;$('#lgB').disabled=true;$('#lgM').textContent='';
+const r=criar?await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin}}):await db.auth.signInWithPassword({email,password});
+$('#lgB').disabled=false;if(r.error){$('#lgM').textContent=/Invalid login/i.test(r.error.message)?'E-mail ou senha errados.':/confirm/i.test(r.error.message)?'Confirme seu e-mail antes de entrar (veja sua caixa de entrada).':'Não deu certo: '+r.error.message;return}
+if(criar&&!r.data.session){$('#lgM').textContent='Conta criada! Confirme pelo link que chegou no seu e-mail e depois entre aqui.'}};
+$('#sair').onclick=async()=>{await db.auth.signOut()};
+// boot
+$('#st').dataset.block=1;rota();
+if(!window.supabase||!window.APP_CONFIG){$('#st').textContent='Não foi possível iniciar o app. Recarregue a página.'}else{
+db=window.supabase.createClient(APP_CONFIG.SUPABASE_URL,APP_CONFIG.SUPABASE_KEY);
+db.auth.onAuthStateChange((ev,ses)=>{const u=ses?ses.user:null;if((u&&u.id)===(user&&user.id)&&ev!=='INITIAL_SESSION')return;user=u;
+if(user){mostrarLogin(false);$('#st').hidden=false;$('#st').textContent='Carregando suas festas…';load()}else{F=[];C=[];mostrarLogin(true)}});
+}
+}
+</script>
 </body>
-
 </html>
