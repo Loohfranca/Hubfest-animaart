@@ -213,7 +213,7 @@ button.sm{min-height:36px;padding:4px 14px;font-size:14px}
 <div class="body">
 <header class="topbar"><svg class="confete" viewBox="0 0 140 30" aria-hidden="true"><circle cx="10" cy="12" r="4" fill="#ff5fb8"/><rect x="34" y="6" width="9" height="9" rx="2" fill="#2fa8f5" transform="rotate(20 38 10)"/><circle cx="64" cy="20" r="3.5" fill="#fdb913"/><path d="M84 8l5 9 5-9z" fill="#ff5fb8" opacity=".7"/><circle cx="112" cy="10" r="4" fill="#2fa8f5" opacity=".8"/><rect x="124" y="16" width="8" height="8" rx="2" fill="#fdb913" transform="rotate(-15 128 20)"/></svg>
 <div class="t"><h1 id="ttl">Controle de festas</h1><p id="sub">Anima Art Animação · quanto entra, quanto sai e quanto sobra pra você</p></div>
-<div class="ctl"><select id="ano" aria-label="Ano"></select><select id="modo" aria-label="Agrupar meses por"><option value="festa">Mês da festa</option><option value="fech">Mês do fechamento</option></select><button class="pri" id="novo" hidden>+ Nova festa</button></div>
+<div class="ctl"><select id="ano" aria-label="Ano"></select><select id="modo" aria-label="Agrupar meses por"><option value="festa">Mês da festa</option><option value="fech">Mês do fechamento</option></select><button class="ghost" id="colar" hidden>📋 Colar dados</button><button class="pri" id="novo" hidden>+ Nova festa</button></div>
 </header>
 <main>
 <div id="st" class="state">Carregando suas festas…</div>
@@ -366,6 +366,13 @@ button.sm{min-height:36px;padding:4px 14px;font-size:14px}
 <label id="mdLA">Quanto você já tem hoje<input id="mdAtual" type="number" step="any" inputmode="decimal"></label></div>
 <p class="note" id="mdHint"></p><p class="note" id="mdErr" role="alert"></p>
 <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="pri" id="mdSave" type="button">Salvar meta</button></div></div></div>
+
+<div class="ov" id="ovP" role="dialog" aria-modal="true" aria-labelledby="cpT"><div class="modal" style="max-width:640px">
+<div class="row" style="justify-content:space-between"><h2 id="cpT" style="margin:0">Colar dados do cliente</h2><button class="ghost" id="cpX" type="button">Fechar</button></div>
+<p class="note">Cole aqui a resposta do cliente (nome, telefone, criança, data, horário, endereço, tema…). Eu preencho a nova festa e você só confere, coloca o valor e salva. CPF, RG e e-mail não são guardados.</p>
+<textarea id="cpTx" rows="12" placeholder="Cole a mensagem aqui…" style="width:100%"></textarea>
+<div id="cpPv" class="note" style="margin-top:8px"></div>
+<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="pri" id="cpOk" type="button">Criar festa com esses dados</button></div></div></div>
 
 <div class="ov" id="ovA" role="dialog" aria-modal="true" aria-labelledby="anT"><div class="modal" style="max-width:660px">
 <div class="row" style="justify-content:space-between"><h2 id="anT" style="margin:0">Será que essa meta é possível?</h2><button class="ghost" id="anX" type="button">Fechar</button></div>
@@ -583,7 +590,7 @@ let msgAuto=true;
 function msgUpd(){const t=$('#eMsg');if(!t)return;if(typeof fcUpd==='function')fcUpd();{const h=/casam|especial/i.test($('#eTipo').value)||!!$('#eEsp').value;$('#lblCri').hidden=h;$('#lblIdade').hidden=h}if(msgAuto)t.value=msgTxt()}
 const ESPPAD=()=>({1:'Páscoa',2:'Páscoa',3:'Páscoa',9:'Dia das Crianças',10:'Natal',11:'Natal'}[hoje.getMonth()]||'Outro');
 function abrir(f,pre){cur=f||null;$('#mT').textContent=f?'Editar festa — '+f.cliente:'Nova festa';
-const x=f||{cliente:'',crianca:'',tipo:(pre&&pre.especial)?'Evento especial':'Recreação infantil',dataFesta:'',dataFechamento:HJ,local:'',horas:3,status:'confirmada',valor:'',sinal:'',quitado:false,custos:[],obs:''};
+const x=f||Object.assign({cliente:'',crianca:'',tipo:(pre&&pre.especial)?'Evento especial':'Recreação infantil',dataFesta:'',dataFechamento:HJ,local:'',horas:3,status:'confirmada',valor:'',sinal:'',quitado:false,custos:[],obs:''},pre&&pre.dados||{});
 $('#eEsp').value=x.especial||(pre&&pre.especial)||'';$('#eTel').value=x.telefone||'';$('#eIdade').value=x.idade||'';$('#eQtd').value=x.qtd||'';$('#eHora').value=x.horario||'';$('#eEnd').value=x.endereco||'';$('#eRec').value='';fcAuto=true;msgAuto=true;$('#msgN').textContent='';$('#eCli').value=x.cliente||'';$('#eCri').value=x.crianca||'';$('#eTipo').value=x.tipo||'';$('#eDF').value=x.dataFesta||(pre&&pre.data)||'';$('#eDC').value=x.dataFechamento||'';$('#eLoc').value=x.local||'';$('#eSt').value=x.status||'confirmada';$('#eHr').value=x.horas?String(x.horas):'';$('#eVal').value=x.valor??'';$('#eSin').value=x.sinal??'';$('#eQ').checked=!!x.quitado;$('#eObs').value=x.obs||'';
 $('#eCus').innerHTML='';(x.custos||[]).forEach(custoLine);if(!f){custoLine({cat:'Recreadores',desc:'',valor:''});custoLine({cat:'Transporte',desc:'',valor:''})}
 $('#secV').open=!f;$('#secG').open=!f;$('#secM').open=!!f;$('#secR').open=false;$('#eDel').hidden=!f;$('#eDup').hidden=!f;$('#eDelOk').hidden=true;$('#eErr').textContent='';calc();
@@ -598,6 +605,26 @@ try{const row=toRow(d);const q=cur?db.from('festas').update(row).eq('id',cur.id)
 $('#eSave').disabled=false}
 
 // ---------- events ----------
+function parseCliente(t){const g=(re)=>{const m=t.match(re);return m?m[1].trim():''},L='[ \\t]*',o={};
+const nome=g(new RegExp('nome completo[^:\\n]*:'+L+'(.+)','i'));if(nome)o.cliente=nome.replace(/\s+/g,' ');
+const tel=g(/telefone[^:\n\d(]*[: \t]*(\(?\d[\d \t().-]{7,})/i);if(tel)o.telefone=tel.trim();
+const cr=g(new RegExp('nome e idade da crian[çc]a[^:\\n]*:'+L+'(.+)','i'))||g(new RegExp('nome d[ao] (?:aniversariante|crian[çc]a)[^:\\n]*:'+L+'(.+)','i'));
+if(cr){const mi=cr.match(/(\d{1,2})\s*(?:anos?|aninhos?|a\b)/i)||cr.match(/(\d{1,2})\s*$/);if(mi)o.idade=+mi[1];o.crianca=cr.replace(/[,;\-–]?\s*\d{1,2}\s*(?:anos?|aninhos?)?\s*$/i,'').replace(/[,;\-–]\s*$/,'').trim()}
+const dm=t.match(/data d[oa] (?:evento|festa)[^:\n]*:[ \t]*(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{2,4})/i);
+if(dm){let y=+dm[3];if(y<100)y+=2000;o.dataFesta=y+'-'+String(dm[2]).padStart(2,'0')+'-'+String(dm[1]).padStart(2,'0')}
+const hh=(re)=>{const m=t.match(re);if(!m)return'';const h=+m[1],mi=m[2]?+m[2]:0;return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')};
+const hf=hh(new RegExp('hor[aá]rio da festa[^:\\n]*:'+L+'(\\d{1,2})(?:\\s*(?:h|:)\\s*(\\d{2})?)?','i')),ha=hh(new RegExp('hor[aá]rio da anima[çc][ãa]o[^:\\n]*:'+L+'(\\d{1,2})(?:\\s*(?:h|:)\\s*(\\d{2})?)?','i'));
+if(ha||hf)o.horario=ha||hf;
+const en=g(new RegExp('endere[çc]o (?:completo )?do evento[^:\\n]*:'+L+'(.+)','i'));if(en)o.endereco=en;
+const q=g(new RegExp('quantidade[^:\\n]*:'+L+'(\\d+)','i'));if(q)o.qtd=+q;
+const ob=[],tema=g(new RegExp('tema[^:\\n]*:'+L+'(.+)','i')),fx=g(new RegExp('faixa et[aá]ria[^:\\n]*:'+L+'(.+)','i'));
+if(tema)ob.push('Tema: '+tema);if(fx)ob.push('Faixa etária: '+fx);if(ha&&hf&&ha!==hf)ob.push('Festa às '+hf+'; animação às '+ha);if(o.horario==null&&hf)o.horario=hf;
+if(ob.length)o.obs=ob.join('\n');if(/casament/i.test(t))o.tipo='Casamento';return o}
+$('#colar').onclick=()=>{$('#cpTx').value='';$('#cpPv').textContent='';$('#ovP').classList.add('on');setTimeout(()=>$('#cpTx').focus(),30)};
+$('#cpX').onclick=()=>$('#ovP').classList.remove('on');
+$('#cpTx').oninput=()=>{const o=parseCliente($('#cpTx').value),k=[['cliente','Cliente'],['telefone','Tel'],['crianca','Aniversariante'],['idade','Idade'],['dataFesta','Data'],['horario','Horário'],['endereco','Endereço'],['qtd','Crianças']].filter(x=>o[x[0]]!=null&&o[x[0]]!=='').map(x=>x[1]+': '+o[x[0]]);$('#cpPv').textContent=k.length?'Encontrei → '+k.join(' · '):''};
+$('#cpOk').onclick=()=>{const o=parseCliente($('#cpTx').value);if(!Object.keys(o).length){$('#cpPv').textContent='Não encontrei dados nessa mensagem. Confira se ela tem “Nome completo:”, “Data do evento:” etc.';return}
+$('#ovP').classList.remove('on');abrir(null,{dados:o});$('#eErr').textContent='Dados colados! Confira, coloque o valor cobrado e salve.'};
 $('#novo').onclick=()=>abrir();$('#novoEsp').onclick=()=>abrir(null,{especial:ESPPAD()});$('#mX').onclick=fechar;$('#ov').onclick=e=>{if(e.target.id==='ov')fechar()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 $('#eCus').addEventListener('input',calc);['#eVal','#eSin','#eQ','#eCli','#eCri','#eTipo','#eEsp','#eIdade','#eHr','#eDF','#eLoc','#eEnd','#eHora','#eQtd','#eRec'].forEach(i=>$(i).addEventListener('input',calc));$('#eMsg').addEventListener('input',()=>{msgAuto=false});
@@ -794,7 +821,7 @@ async function load(){const[a,b,mt]=await Promise.all([db.from('festas').select(
 if(a.error){$('#st').hidden=false;$('#st').textContent='Não foi possível carregar as festas. Verifique a conexão.';return}
 ALL=a.data.map(fromRow);F=ALL.filter(f=>!f.especial);E=ALL.filter(f=>f.especial);C=(b.data||[]).map(r=>({id:r.id,data:r.data||'',desc:r.descricao||'',cat:r.cat||'Material',valor:+r.valor||0}));
 $('#st').hidden=true;delete $('#st').dataset.block;if(primeira){primeira=false;anos()}lists();render();rota()}
-function mostrarLogin(on){document.body.classList.toggle('lg',on);$('#login').classList.toggle('on',on);$('#novo').hidden=on;$('#sair').hidden=on;if(on){$('#st').hidden=true;$('#st').dataset.block=1;rota()}}
+function mostrarLogin(on){document.body.classList.toggle('lg',on);$('#login').classList.toggle('on',on);$('#novo').hidden=on;$('#colar').hidden=on;$('#sair').hidden=on;if(on){$('#st').hidden=true;$('#st').dataset.block=1;rota()}}
 let criar=false;
 $('#lgSw').onclick=()=>{criar=!criar;$('#lgT').textContent=criar?'Criar conta':'Entrar';$('#lgB').textContent=criar?'Criar conta':'Entrar';$('#lgSw').textContent=criar?'Já tenho conta — entrar':'Ainda não tenho conta — criar agora';$('#lgM').textContent=''};
 $('#lgF').onsubmit=async e=>{e.preventDefault();const email=$('#lgE').value.trim(),password=$('#lgP').value;$('#lgB').disabled=true;$('#lgM').textContent='';
