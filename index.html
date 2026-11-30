@@ -164,6 +164,9 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 .cl{padding-bottom:6px;border-bottom:1px dashed var(--line);margin-bottom:8px}
 @media(max-width:600px){.sec .sm{display:none}.sec .stt{flex:1}}
 [hidden]{display:none!important}
+.lm{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:var(--soft2);margin-bottom:8px}
+.lm b{display:block;font-size:15px}.lm span{font-size:13px;color:var(--mute)}.lm.now{background:light-dark(#ffe4f3,#3a1f45);outline:2px solid var(--pink)}.lm button{flex:none;min-height:38px;padding:6px 14px}
+.rc.lem h2::before{background:var(--pink)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
@@ -200,6 +203,7 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 <div class="card" style="margin-top:18px"><h2>Próximas festas</h2><div class="cols2" id="prox"></div></div>
 </div>
 <aside class="rail" aria-label="Atenção e sugestões">
+<div class="card rc lem"><h2>Lembretes para enviar</h2><div id="rLem"></div></div>
 <div class="card rc att"><h2>Atenção</h2><div id="alerts"></div></div>
 <div class="card rc sg"><h2>Sugestões para melhorar</h2><div id="rSug"></div><a class="mais" href="#metricas">Ver todos os parâmetros →</a></div>
 <div class="card rc"><h2>Ideia de post</h2><div id="rPost"></div><a class="mais" href="#ideias">Mais ideias →</a></div>
@@ -289,7 +293,7 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 <details class="sec" id="secG"><summary><span class="stt">Gastos desta festa</span><span class="sm" id="smG"></span><span class="ed" aria-hidden="true"></span></summary>
 <div class="sbd"><div class="tools"><select id="addCus" aria-label="Adicionar gasto rápido"><option value="">+ Adicionar gasto rápido…</option></select><button class="ghost" id="addOutro" type="button">+ Outro gasto</button></div>
 <div id="eCus"></div></div></details>
-<details class="sec" id="secM"><summary><span class="stt">Mensagem de lembrete</span><span class="sm">enviada 1 dia antes da festa</span><span class="ed" aria-hidden="true"></span></summary>
+<details class="sec" id="secM"><summary><span class="stt">Mensagem de lembrete (1 dia antes)</span><span class="sm">para enviar pelo WhatsApp</span><span class="ed" aria-hidden="true"></span></summary>
 <div class="sbd"><textarea id="eMsg" rows="5" aria-label="Mensagem de lembrete"></textarea><div class="row" style="margin-top:8px"><button class="blue" id="msgWa" type="button">Abrir no WhatsApp</button><button class="ghost" id="msgCp" type="button">Copiar mensagem</button><span class="note" id="msgN"></span></div><p class="note">O texto usa o nome da cliente e do aniversariante (ou só da cliente, no casamento). Mais pra frente podemos automatizar o envio.</p></div></details>
 <div class="res"><div><small>Valor</small><span class="num" id="rV">R$ 0</span></div><div><small>Gastos</small><span class="num" id="rG">R$ 0</span></div><div class="sb"><small>Sobra pra você</small><span class="num" id="rS">R$ 0</span></div></div>
 <label>Observações<textarea id="eObs"></textarea></label>
@@ -327,7 +331,7 @@ const by=(arr,k)=>{const m=new Map();for(const x of arr){const key=k(x);if(!key)
 function hb(el,rows,fmt=v=>v){const mx=Math.max(1,...rows.map(r=>r[1]));el.innerHTML=rows.length?rows.map(r=>`<div class="hb"><span>${esc(r[0])}</span><div class="tr"><span style="width:${(r[1]/mx*100).toFixed(1)}%;${r[2]?'background:'+r[2]:''}"></span></div><span class="x">${esc(fmt(r[1]))}</span></div>`).join(''):'<p class="muted">Nada lançado ainda.</p>'}
 function kpi(el,arr){el.innerHTML=arr.map(k=>`<div class="card kpi"><div class="l">${esc(k[0])}</div><div class="num">${esc(k[1])}</div><div class="s">${esc(k[2]||'')}</div></div>`).join('')}
 function festRow(f){const d=new Date(f.dataFesta+'T12:00');const dias=Math.round((d-new Date(HJ+'T12:00'))/864e5);
-return `<button class="fest" data-id="${esc(f.id)}"><div class="d"><b>${esc(f.dataFesta.slice(8,10))}</b>${esc(MES[+f.dataFesta.slice(5,7)-1]||'')}</div><div><strong>${esc(f.cliente)}</strong>${f.crianca?' · '+esc(f.crianca):''}<br><span class="muted">${esc(cap(f.tipo)||'Festa')}${f.horas?' · '+esc(f.horas)+'h':''}${f.local?' · '+esc(cap(f.local)):''}</span><br>${dias>=0?`<span class="tag b">${dias===0?'hoje':dias===1?'amanhã':'em '+dias+' dias'}</span>`:''}${falta(f)?`<span class="tag w">receber ${R(falta(f))}</span>`:'<span class="tag ok">pago</span>'}${!(f.custos||[]).length?'<span class="tag w">sem gastos</span>':''}${f.status==='orcamento'?'<span class="tag">orçamento</span>':''}</div><div class="r">${R(f.valor)}<br><b>${R(sobra(f))}</b></div></button>`}
+return `<button class="fest" data-id="${esc(f.id)}"><div class="d"><b>${esc(f.dataFesta.slice(8,10))}</b>${esc(MES[+f.dataFesta.slice(5,7)-1]||'')}</div><div><strong>${esc(f.cliente)}</strong>${f.crianca?' · '+esc(f.crianca):''}<br><span class="muted">${esc(cap(f.tipo)||'Festa')}${f.horas?' · '+esc(f.horas)+'h':''}${f.local?' · '+esc(cap(f.local)):''}</span><br>${dias>=0?`<span class="tag b">${dias===0?'hoje':dias===1?'amanhã':'em '+dias+' dias'}</span>`:''}${falta(f)?`<span class="tag w">receber ${R(falta(f))}</span>`:'<span class="tag ok">pago</span>'}${!(f.custos||[]).length?'<span class="tag w">sem gastos</span>':''}${f.especial?`<span class="tag b">⭐ ${esc(f.especial)}</span>`:''}${f.status==='orcamento'?'<span class="tag">orçamento</span>':''}</div><div class="r">${R(f.valor)}<br><b>${R(sobra(f))}</b></div></button>`}
 
 function render(){
 const A=F.filter(f=>ativa(f)&&doAno(f));
@@ -352,8 +356,10 @@ for(const c of C){if((c.data||'').startsWith(String(ano))){const m=+c.data.slice
 const mx=Math.max(1,...ms.map(m=>Math.max(0,m.r)+m.g+m.p));
 $('#chart').innerHTML=ms.map((m,i)=>`<div class="col" data-m="${i}" title="${MESL[i]}: ${m.n} festas · sobrou ${R(m.r)} · gastos ${R(m.g)}${m.p?' · previsto '+R(m.p):''}"><div class="v">${m.n?R(Math.max(0,m.r)+m.p).replace('R$ ',''):''}</div>${m.p?`<div class="bar f" style="height:${m.p/mx*100}%"></div>`:''}<div class="bar g" style="height:${m.g/mx*100}%;${m.p?'':'border-radius:6px 6px 0 0'}"></div><div class="bar" style="height:${Math.max(0,m.r)/mx*100}%;border-radius:0"></div><div class="m">${MES[i]}</div></div>`).join('');
 // próximas
-const prox=F.filter(f=>f.status!=='cancelada'&&!passou(f)).sort((a,b)=>a.dataFesta<b.dataFesta?-1:1).slice(0,6);
+const prox=ALL.filter(f=>f.status!=='cancelada'&&!passou(f)).sort((a,b)=>a.dataFesta<b.dataFesta?-1:1).slice(0,6);
 const nx=prox[0];$('#sNext').hidden=!nx;if(nx)$('#sNext').innerHTML=`<small>Próxima festa</small><strong>${esc(fdt(nx.dataFesta))} · ${esc(nx.cliente)}</strong>${esc(cap(nx.local)||cap(nx.tipo)||'')}`;
+const lem=prox.slice(0,4);
+$('#rLem').innerHTML=lem.length?lem.map(f=>{const dias=Math.round((new Date(f.dataFesta+'T12:00')-new Date(HJ+'T12:00'))/864e5);const hojeEnv=dias===1;return `<div class="lm${hojeEnv?' now':''}"><div><b>${esc(fdt(f.dataFesta))} · ${esc(f.cliente)}</b><span>${dias===0?'é hoje':dias===1?'enviar hoje (festa amanhã)':'enviar dia '+fdt(new Date(new Date(f.dataFesta+'T12:00')-864e5).toISOString().slice(0,10))}</span></div><button class="${hojeEnv?'pri':'ghost'}" data-lem="${esc(f.id)}">${f.telefone?'Enviar':'+ WhatsApp'}</button></div>`}).join(''):'<p class="muted">Nenhuma festa próxima.</p>';
 $('#prox').innerHTML=prox.length?prox.map(festRow).join(''):'<p class="muted">Nenhuma festa marcada ainda. Bora vender! 🎈</p>';
 // alerts
 const al=[];
@@ -482,7 +488,8 @@ function calc(){const v=+$('#eVal').value||0,cs=readCus(),g=cs.reduce((a,c)=>a+c
 $('#smV').textContent=v?R(v)+' · '+($('#eQ').checked?'pago por completo':sn?'sinal '+R(sn)+' · falta '+R(Math.max(0,v-sn)):'sem sinal'):'ainda sem valor';
 $('#smG').textContent=cs.length?cs.length+(cs.length===1?' gasto · ':' gastos · ')+R(g):'nenhum gasto lançado';msgUpd()}
 function pnome(x){return (x||'').trim().split(/\s+/)[0]||''}
-function msgTxt(){const cl=pnome($('#eCli').value)||'tudo bem',cr=$('#eCri').value.trim(),casa=/casam/i.test($('#eTipo').value);
+function msgTxt(){return msgFor($('#eCli').value,$('#eCri').value,$('#eTipo').value)}
+function msgFor(cli,cri,tipo){const cl=pnome(cli)||'tudo bem',cr=(cri||'').trim(),casa=/casam/i.test(tipo||'');
 if(casa)return `Oi, ${cl}! 💍 Amanhã é o grande dia! Estamos muito felizes em fazer parte desse momento e já está tudo pronto para cuidar das crianças enquanto vocês aproveitam cada instante. Conte com a gente! ✨ Equipe Anima Art`;
 return `Oi, ${cl}! 🎈 Passando pra avisar que já já chega a festa ${cr?'de '+cr:'do seu pequeno'}: amanhã é o grande dia! Nossa equipe está ansiosa e com tudo pronto para fazer uma festa cheia de alegria e brincadeiras. Qualquer dúvida é só me chamar 💖 Equipe Anima Art`}
 let msgAuto=true;
@@ -492,7 +499,7 @@ function abrir(f,pre){cur=f||null;$('#mT').textContent=f?'Editar festa — '+f.c
 const x=f||{cliente:'',crianca:'',tipo:(pre&&pre.especial)?'Evento especial':'Recreação infantil',dataFesta:'',dataFechamento:HJ,local:'',horas:3,status:'confirmada',valor:'',sinal:'',quitado:false,custos:[],obs:''};
 $('#eEsp').value=x.especial||(pre&&pre.especial)||'';$('#eTel').value=x.telefone||'';msgAuto=true;$('#msgN').textContent='';$('#eCli').value=x.cliente||'';$('#eCri').value=x.crianca||'';$('#eTipo').value=x.tipo||'';$('#eDF').value=x.dataFesta||'';$('#eDC').value=x.dataFechamento||'';$('#eLoc').value=x.local||'';$('#eSt').value=x.status||'confirmada';$('#eHr').value=x.horas?String(x.horas):'';$('#eVal').value=x.valor??'';$('#eSin').value=x.sinal??'';$('#eQ').checked=!!x.quitado;$('#eObs').value=x.obs||'';
 $('#eCus').innerHTML='';(x.custos||[]).forEach(custoLine);if(!f){custoLine({cat:'Recreadores',desc:'',valor:''});custoLine({cat:'Transporte',desc:'',valor:''})}
-$('#secV').open=!f;$('#secG').open=!f;$('#secM').open=false;$('#eDel').hidden=!f;$('#eDup').hidden=!f;$('#eDelOk').hidden=true;$('#eErr').textContent='';calc();
+$('#secV').open=!f;$('#secG').open=!f;$('#secM').open=!!f;$('#eDel').hidden=!f;$('#eDup').hidden=!f;$('#eDelOk').hidden=true;$('#eErr').textContent='';calc();
 $('#ov').classList.add('on');setTimeout(()=>$('#eCli').focus(),30)}
 function fechar(){$('#ov').classList.remove('on')}
 async function salvar(){
@@ -507,6 +514,7 @@ $('#eSave').disabled=false}
 $('#novo').onclick=()=>abrir();$('#novoEsp').onclick=()=>abrir(null,{especial:ESPPAD()});$('#mX').onclick=fechar;$('#ov').onclick=e=>{if(e.target.id==='ov')fechar()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 $('#eCus').addEventListener('input',calc);['#eVal','#eSin','#eQ','#eCli','#eCri','#eTipo'].forEach(i=>$(i).addEventListener('input',calc));$('#eMsg').addEventListener('input',()=>{msgAuto=false});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lem]');if(!b)return;const f=ALL.find(x=>x.id===b.dataset.lem);if(!f)return;let n=(f.telefone||'').replace(/\D/g,'');if(!n){abrir(f);$('#secM').open=true;setTimeout(()=>$('#eTel').focus(),60);return}if(n.length<=11)n='55'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msgFor(f.cliente,f.crianca,f.tipo)),'_blank','noopener')});
 $('#msgCp').onclick=async()=>{try{await navigator.clipboard.writeText($('#eMsg').value);$('#msgN').textContent='Copiado!'}catch(e){$('#msgN').textContent='Selecione e copie o texto.'}};
 $('#msgWa').onclick=()=>{let n=($('#eTel').value||'').replace(/\D/g,'');if(!n){$('#msgN').textContent='Preencha o WhatsApp da cliente.';return}if(n.length<=11)n='55'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent($('#eMsg').value),'_blank','noopener')};
 $('#eCus').addEventListener('click',e=>{if(e.target.matches('.cl button')){e.target.parentElement.remove();calc()}});
