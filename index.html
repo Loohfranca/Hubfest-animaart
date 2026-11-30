@@ -283,7 +283,7 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 <label>Data do fechamento<input type="date" id="eDC"></label>
 <label>Local / bairro<input id="eLoc" list="locs" placeholder="Campo Grande"></label>
 <label>Horas de festa<select id="eHr"><option value="">—</option><option value="2">2 horas</option><option value="3">3 horas</option><option value="4">4 horas</option><option value="5">5 horas</option><option value="6">6 horas</option></select></label>
-<label>Mês especial<select id="eEsp"><option value="">Não — é festa comum</option><option>Páscoa</option><option>Dia das Mães</option><option>Festa Junina</option><option>Dia dos Pais</option><option>Dia das Crianças</option><option>Halloween</option><option>Natal</option><option>Outro</option></select></label>
+<label>Mês especial<select id="eEsp"><option value="">Não — é festa comum</option><option>Páscoa</option><option>Dia das Mães</option><option>Festa Junina</option><option>Dia dos Pais</option><option>Dia das Crianças</option><option>Férias</option><option>Halloween</option><option>Natal</option><option>Outro</option></select></label>
 <label>Situação<select id="eSt"><option value="confirmada">Confirmada</option><option value="orcamento">Orçamento (ainda não fechou)</option><option value="cancelada">Cancelada</option></select></label>
 </div>
 <datalist id="tipos"><option value="Recreação infantil"><option value="Casamento"><option value="Brinquedoteca"><option value="Chá de bebê"><option value="Oficina"><option value="Evento especial"></datalist><datalist id="locs"></datalist>
@@ -374,7 +374,7 @@ $('#alerts').innerHTML=al.length?al.map(a=>`<div class="alert">${a}</div>`).join
 renderEsp();renderFestas();renderCal();renderGastos(A,comp);renderMet(A);renderIdeias(A);
 }
 
-const ESPO=['Páscoa','Dia das Mães','Festa Junina','Dia dos Pais','Dia das Crianças','Halloween','Natal','Outro'];
+const ESPO=['Páscoa','Dia das Mães','Festa Junina','Férias','Dia dos Pais','Dia das Crianças','Halloween','Natal','Outro'];
 function renderEsp(){
 const mine=E.filter(f=>f.status!=='cancelada'&&(f.dataFesta||'').startsWith(String(ano)));
 const at=mine.filter(ativa);
@@ -488,12 +488,14 @@ function calc(){const v=+$('#eVal').value||0,cs=readCus(),g=cs.reduce((a,c)=>a+c
 $('#smV').textContent=v?R(v)+' · '+($('#eQ').checked?'pago por completo':sn?'sinal '+R(sn)+' · falta '+R(Math.max(0,v-sn)):'sem sinal'):'ainda sem valor';
 $('#smG').textContent=cs.length?cs.length+(cs.length===1?' gasto · ':' gastos · ')+R(g):'nenhum gasto lançado';msgUpd()}
 function pnome(x){return (x||'').trim().split(/\s+/)[0]||''}
-function msgTxt(){return msgFor($('#eCli').value,$('#eCri').value,$('#eTipo').value)}
-function msgFor(cli,cri,tipo){const cl=pnome(cli)||'tudo bem',cr=(cri||'').trim(),casa=/casam/i.test(tipo||'');
+function msgTxt(){return msgFor($('#eCli').value,$('#eCri').value,$('#eTipo').value,$('#eEsp').value)}
+const EMO={'Natal':'🎄','Páscoa':'🐰','Dia das Crianças':'🎈','Férias':'☀️','Halloween':'🎃','Festa Junina':'🌽','Dia das Mães':'💐','Dia dos Pais':'👔'};
+function msgFor(cli,cri,tipo,esp){const cl=pnome(cli)||'tudo bem',cr=(cri||'').trim(),casa=/casam/i.test(tipo||'');
+if(esp||/especial/i.test(tipo||'')){const nome=/especial/i.test(tipo||'')&&!/^evento especial$/i.test((tipo||'').trim())?tipo.trim():(esp&&esp!=='Outro'?'Especial de '+esp:(tipo||'evento especial'));return `Oi, ${cl}! ${EMO[esp]||'✨'} Amanhã é o nosso ${nome}! Nossa equipe está ansiosa e com tudo pronto para fazer um dia muito especial e cheio de alegria. Qualquer dúvida é só me chamar 💖 Equipe Anima Art`}
 if(casa)return `Oi, ${cl}! 💍 Amanhã é o grande dia! Estamos muito felizes em fazer parte desse momento e já está tudo pronto para cuidar das crianças enquanto vocês aproveitam cada instante. Conte com a gente! ✨ Equipe Anima Art`;
 return `Oi, ${cl}! 🎈 Passando pra avisar que já já chega a festa ${cr?'de '+cr:'do seu pequeno'}: amanhã é o grande dia! Nossa equipe está ansiosa e com tudo pronto para fazer uma festa cheia de alegria e brincadeiras. Qualquer dúvida é só me chamar 💖 Equipe Anima Art`}
 let msgAuto=true;
-function msgUpd(){const t=$('#eMsg');if(!t||!msgAuto)return;t.value=msgTxt();$('#lblCri').hidden=/casam/i.test($('#eTipo').value)}
+function msgUpd(){const t=$('#eMsg');if(!t)return;$('#lblCri').hidden=/casam|especial/i.test($('#eTipo').value)||!!$('#eEsp').value;if(msgAuto)t.value=msgTxt()}
 const ESPPAD=()=>({1:'Páscoa',2:'Páscoa',3:'Páscoa',9:'Dia das Crianças',10:'Natal',11:'Natal'}[hoje.getMonth()]||'Outro');
 function abrir(f,pre){cur=f||null;$('#mT').textContent=f?'Editar festa — '+f.cliente:'Nova festa';
 const x=f||{cliente:'',crianca:'',tipo:(pre&&pre.especial)?'Evento especial':'Recreação infantil',dataFesta:'',dataFechamento:HJ,local:'',horas:3,status:'confirmada',valor:'',sinal:'',quitado:false,custos:[],obs:''};
@@ -513,8 +515,8 @@ $('#eSave').disabled=false}
 // ---------- events ----------
 $('#novo').onclick=()=>abrir();$('#novoEsp').onclick=()=>abrir(null,{especial:ESPPAD()});$('#mX').onclick=fechar;$('#ov').onclick=e=>{if(e.target.id==='ov')fechar()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
-$('#eCus').addEventListener('input',calc);['#eVal','#eSin','#eQ','#eCli','#eCri','#eTipo'].forEach(i=>$(i).addEventListener('input',calc));$('#eMsg').addEventListener('input',()=>{msgAuto=false});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lem]');if(!b)return;const f=ALL.find(x=>x.id===b.dataset.lem);if(!f)return;let n=(f.telefone||'').replace(/\D/g,'');if(!n){abrir(f);$('#secM').open=true;setTimeout(()=>$('#eTel').focus(),60);return}if(n.length<=11)n='55'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msgFor(f.cliente,f.crianca,f.tipo)),'_blank','noopener')});
+$('#eCus').addEventListener('input',calc);['#eVal','#eSin','#eQ','#eCli','#eCri','#eTipo','#eEsp'].forEach(i=>$(i).addEventListener('input',calc));$('#eMsg').addEventListener('input',()=>{msgAuto=false});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lem]');if(!b)return;const f=ALL.find(x=>x.id===b.dataset.lem);if(!f)return;let n=(f.telefone||'').replace(/\D/g,'');if(!n){abrir(f);$('#secM').open=true;setTimeout(()=>$('#eTel').focus(),60);return}if(n.length<=11)n='55'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msgFor(f.cliente,f.crianca,f.tipo,f.especial)),'_blank','noopener')});
 $('#msgCp').onclick=async()=>{try{await navigator.clipboard.writeText($('#eMsg').value);$('#msgN').textContent='Copiado!'}catch(e){$('#msgN').textContent='Selecione e copie o texto.'}};
 $('#msgWa').onclick=()=>{let n=($('#eTel').value||'').replace(/\D/g,'');if(!n){$('#msgN').textContent='Preencha o WhatsApp da cliente.';return}if(n.length<=11)n='55'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent($('#eMsg').value),'_blank','noopener')};
 $('#eCus').addEventListener('click',e=>{if(e.target.matches('.cl button')){e.target.parentElement.remove();calc()}});
