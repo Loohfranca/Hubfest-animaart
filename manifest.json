@@ -1,9 +1,9 @@
 {
   "name": "Controle de Festas Anima Art",
   "short_name": "Anima Festas",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#fffdf9",
   "theme_color": "#ff5fb8",
-  "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
 }
