@@ -533,6 +533,7 @@ of:cs.filter(c=>c.cat==='Oficina'||/pintura art/i.test(c.desc)).map(c=>c.desc).f
 function fichaRows(d){const casa=/casam/i.test(d.tipo),esp=d.esp||/especial/i.test(d.tipo);const r=[];
 if(d.data)r.push(['DATA',new Date(d.data+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})]);
 if(d.hora||d.horas)r.push(['HORÁRIO',[d.hora?d.hora.replace(':','h'):'',d.horas?d.horas+'h de festa':''].filter(Boolean).join('  ·  ')]);
+{let ch='1 hora antes do início da festa';if(d.hora){const[hh,mm]=d.hora.split(':').map(Number);const t=((hh*60+mm-60)%1440+1440)%1440;ch=String(Math.floor(t/60)).padStart(2,'0')+'h'+String(t%60).padStart(2,'0')+'  ·  1 hora antes do início'}r.push(['CHEGADA DA EQUIPE',ch])}
 const lc=[cap(d.local),d.end].filter(Boolean).join(' — ');if(lc)r.push(['LOCAL',lc]);
 if(d.cliente)r.push([casa?'CLIENTE / NOIVOS':'CLIENTE',d.cliente]);
 if(!casa&&!esp&&d.crianca)r.push(['ANIVERSARIANTE',d.crianca+(+d.idade?'  ·  '+d.idade+(+d.idade===1?' aninho':' anos'):'')]);
