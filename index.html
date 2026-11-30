@@ -605,20 +605,21 @@ try{const row=toRow(d);const q=cur?db.from('festas').update(row).eq('id',cur.id)
 $('#eSave').disabled=false}
 
 // ---------- events ----------
-function parseCliente(t){const g=(re)=>{const m=t.match(re);return m?m[1].trim():''},L='[ \\t]*',o={};
-const nome=g(new RegExp('nome completo[^:\\n]*:'+L+'(.+)','i'));if(nome)o.cliente=nome.replace(/\s+/g,' ');
-const tel=g(/telefone[^:\n\d(]*[: \t]*(\(?\d[\d \t().-]{7,})/i);if(tel)o.telefone=tel.trim();
-const cr=g(new RegExp('nome e idade da crian[çc]a[^:\\n]*:'+L+'(.+)','i'))||g(new RegExp('nome d[ao] (?:aniversariante|crian[çc]a)[^:\\n]*:'+L+'(.+)','i'));
-if(cr){const mi=cr.match(/(\d{1,2})\s*(?:anos?|aninhos?|a\b)/i)||cr.match(/(\d{1,2})\s*$/);if(mi)o.idade=+mi[1];o.crianca=cr.replace(/[,;\-–]?\s*\d{1,2}\s*(?:anos?|aninhos?)?\s*$/i,'').replace(/[,;\-–]\s*$/,'').trim()}
-const dm=t.match(/data d[oa] (?:evento|festa)[^:\n]*:[ \t]*(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{2,4})/i);
+function parseCliente(t){const P='^[ \\t•*\\-–]*',L='[ \\t]*',cl=v=>(v||'').replace(/\s+/g,' ').replace(/[.;,\s]+$/,'').trim(),o={};
+const g=(lab)=>{const m=t.match(new RegExp(P+'(?:'+lab+')'+L+':'+L+'(.+)','im'));return m?cl(m[1]):''};
+const nome=g('nome completo[^:\\n]*|nome d[oa] (?:cliente|respons[aá]vel)|cliente|respons[aá]vel');if(nome)o.cliente=nome;
+const tm=t.match(/telefone[^:\n\d(]*[: \t]*(\(?\d[\d \t().-]{7,})/i)||t.match(/(?:whats(?:app)?|celular)[^:\n\d(]*[: \t]*(\(?\d[\d \t().-]{7,})/i);if(tm)o.telefone=cl(tm[1]);
+const cr=g('nome e idade da crian[çc]a[^:\\n]*|nome d[ao] (?:aniversariante|crian[çc]a)[^:\\n]*|aniversariante(?: e idade)?|crian[çc]a(?: e idade)?');
+if(cr){const mi=cr.match(/(\d{1,2})\s*(?:anos?|aninhos?)/i)||cr.match(/[,;\-–]\s*(\d{1,2})\s*$/)||cr.match(/\s(\d{1,2})\s*$/);if(mi)o.idade=+mi[1];o.crianca=cl(cr.replace(/[,;\-–]?\s*\d{1,2}\s*(?:anos?|aninhos?)?\s*$/i,''))}
+const dm=t.match(new RegExp(P+'data(?: d[oa] (?:evento|festa))?'+L+':'+L+'(\\d{1,2})\\s*[\\/.-]\\s*(\\d{1,2})\\s*[\\/.-]\\s*(\\d{2,4})','im'));
 if(dm){let y=+dm[3];if(y<100)y+=2000;o.dataFesta=y+'-'+String(dm[2]).padStart(2,'0')+'-'+String(dm[1]).padStart(2,'0')}
-const hh=(re)=>{const m=t.match(re);if(!m)return'';const h=+m[1],mi=m[2]?+m[2]:0;return String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')};
-const hf=hh(new RegExp('hor[aá]rio da festa[^:\\n]*:'+L+'(\\d{1,2})(?:\\s*(?:h|:)\\s*(\\d{2})?)?','i')),ha=hh(new RegExp('hor[aá]rio da anima[çc][ãa]o[^:\\n]*:'+L+'(\\d{1,2})(?:\\s*(?:h|:)\\s*(\\d{2})?)?','i'));
+const hh=lab=>{const m=t.match(new RegExp(P+lab+L+':'+L+'(\\d{1,2})(?:\\s*(?:h|:|hs?)\\s*(\\d{2})?)?','im'));if(!m)return'';return String(+m[1]).padStart(2,'0')+':'+String(m[2]?+m[2]:0).padStart(2,'0')};
+const hf=hh('hor[aá]rio(?: d[ao] (?:festa|evento))?'),ha=hh('hor[aá]rio d[ao] anima[çc][ãa]o');
 if(ha||hf)o.horario=ha||hf;
-const en=g(new RegExp('endere[çc]o (?:completo )?do evento[^:\\n]*:'+L+'(.+)','i'));if(en)o.endereco=en;
-const q=g(new RegExp('quantidade[^:\\n]*:'+L+'(\\d+)','i'));if(q)o.qtd=+q;
-const ob=[],tema=g(new RegExp('tema[^:\\n]*:'+L+'(.+)','i')),fx=g(new RegExp('faixa et[aá]ria[^:\\n]*:'+L+'(.+)','i'));
-if(tema)ob.push('Tema: '+tema);if(fx)ob.push('Faixa etária: '+fx);if(ha&&hf&&ha!==hf)ob.push('Festa às '+hf+'; animação às '+ha);if(o.horario==null&&hf)o.horario=hf;
+const en=g('endere[çc]o(?: completo)? d[oa] (?:evento|festa)[^:\\n]*');if(en)o.endereco=en;
+const q=t.match(new RegExp(P+'(?:quantidade[^:\\n]*|crian[çc]as|n[º°o] de crian[çc]as)'+L+':'+L+'(\\d+)','im'));if(q)o.qtd=+q[1];
+const ob=[],tema=g('tema[^:\\n]*'),fx=g('faixa et[aá]ria[^:\\n]*');
+if(tema)ob.push('Tema: '+tema);if(fx)ob.push('Faixa etária: '+fx);if(ha&&hf&&ha!==hf)ob.push('Festa às '+hf+'; animação às '+ha);
 if(ob.length)o.obs=ob.join('\n');if(/casament/i.test(t))o.tipo='Casamento';return o}
 $('#colar').onclick=()=>{$('#cpTx').value='';$('#cpPv').textContent='';$('#ovP').classList.add('on');setTimeout(()=>$('#cpTx').focus(),30)};
 $('#cpX').onclick=()=>$('#ovP').classList.remove('on');
