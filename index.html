@@ -179,6 +179,9 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 .mg{margin-bottom:16px}.mg .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}.mg .top span{color:var(--mute);font-weight:700}
 .mg .tr{background:var(--soft);border-radius:999px;height:14px;overflow:hidden;margin:6px 0}.mg .tr span{display:block;height:100%;border-radius:999px;background:var(--pink);transition:width .5s}.mg.ok .tr span{background:var(--grn)}
 .mg .s{font-size:13px;color:var(--mute)}.rc.mt h2::before{background:var(--grn)}.rc .mg{margin-bottom:12px}
+.mg.bad .tr span{background:var(--red)}.mg.warn .tr span{background:var(--yel)}
+button.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.sg{padding:14px;border-radius:16px;background:var(--soft2);margin-bottom:10px}.sg b{font:600 17px Fredoka,sans-serif}.sg .v{display:block;font-weight:800;color:var(--pinkd);margin-top:2px}.sg p{margin:4px 0 8px;font-size:14px;line-height:1.45}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
@@ -268,11 +271,10 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 
 <section data-v="metas">
 <div class="g2">
-<div class="card"><h2 id="mtT">Metas</h2><p class="muted">Defina onde você quer chegar neste ano. Deixe em branco o que não quiser acompanhar.</p>
-<div class="fg"><label>Sobra do ano (R$)<input id="mgSobra" type="number" inputmode="decimal" min="0" step="100" placeholder="Quanto quer ficar para você"></label><label>Faturamento do ano (R$)<input id="mgFat" type="number" inputmode="decimal" min="0" step="100" placeholder="Total cobrado"></label><label>Nº de festas<input id="mgFestas" type="number" inputmode="numeric" min="0" placeholder="Ex.: 60"></label><label>Ticket médio (R$)<input id="mgTicket" type="number" inputmode="decimal" min="0" step="10" placeholder="Valor médio por festa"></label><label>Eventos de mês especial<input id="mgEsp" type="number" inputmode="numeric" min="0" placeholder="Natal, Páscoa…"></label></div>
-<div class="row" style="margin-top:14px"><button class="pri" id="mgSave">Salvar metas</button><button class="ghost" id="mgSug">Sugerir com base no ano anterior</button></div><p class="note" id="mgN" role="status"></p></div>
-<div class="card"><h2>Como está indo</h2><div id="mgProg"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 id="mtT" style="margin:0">Metas</h2><button class="pri" id="mtNova">+ Nova meta</button></div><div id="mgProg"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Sugestões do app</h2><button class="ghost" id="sgAllB" hidden>Adicionar todas</button></div><p class="muted" style="margin-top:0">Metas calculadas com base nas suas festas do ano anterior. Adicione as que fizerem sentido e depois edite os valores.</p><div id="sgL"></div></div>
 </div></section>
+
 
 <section data-v="especial">
 <div class="row" style="justify-content:space-between;margin-bottom:14px"><p class="muted" style="margin:0;max-width:60ch">Páscoa, Dia das Crianças, Natal e outras datas que acontecem de vez em quando ficam aqui, separadas das festas comuns — não entram no Painel nem nas Métricas.</p><button class="pri" id="novoEsp">+ Novo evento especial</button></div>
@@ -331,6 +333,16 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 <div class="row" style="justify-content:space-between;margin-top:10px"><div class="row"><button class="del" id="eDel">Excluir</button><button class="del" id="eDelOk" hidden>Confirmar exclusão</button></div><div class="row"><button class="ghost" id="eGcal" type="button">Adicionar ao Google Agenda</button><button class="ghost" id="eDup">Duplicar</button><button class="pri" id="eSave">Salvar festa</button></div></div>
 </div></div>
 
+<div class="ov" id="ovM" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="modal" style="max-width:540px">
+<div class="row" style="justify-content:space-between"><h2 id="mdT" style="margin:0">Nova meta</h2><button class="ghost" id="mdX" type="button">Fechar</button></div>
+<div class="fg" style="margin-top:14px"><label>Tipo de meta<select id="mdTipo"></select></label>
+<label id="mdLT">Nome da meta<input id="mdTit" placeholder="Ex.: Seguidores no Instagram"></label>
+<label>Meta (valor a alcançar)<input id="mdAlvo" type="number" step="any" inputmode="decimal"></label>
+<label id="mdLU">Unidade<select id="mdUni"><option value="n">Número</option><option value="R$">R$ (dinheiro)</option><option value="%">% (porcentagem)</option></select></label>
+<label id="mdLA">Quanto você já tem hoje<input id="mdAtual" type="number" step="any" inputmode="decimal"></label></div>
+<p class="note" id="mdHint"></p><p class="note" id="mdErr" role="alert"></p>
+<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="pri" id="mdSave" type="button">Salvar meta</button></div></div></div>
+
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -342,7 +354,7 @@ const hoje=new Date();const HJ=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).
 const CATS=['Recreadores','Transporte','Oficina','Material','Alimentação','Extra'];
 const PAC=[['Recreação 3h',690],['+1h extra',140],['+1 recreador (35+ crianças)',100],['Deslocamento',80],['Espaço Kids casamento 4h',650],['Oficina Slime',150],['Oficina Miçanga',150],['Oficina Pintura em tela (10)',180],['Oficina Jardinagem (10)',180],['Oficina Ecobag (10)',200],['Pintura artística 2h',280]];
 const PCU=[['Recreadores','Kevin',170],['Transporte','Uber',50],['Recreadores','Looh / Kevin',220],['Recreadores','Beatriz / Kevin',300],['Transporte','Meu carro',50],['Transporte','Uber (longe)',200],['Oficina','Material oficina',150],['Material','Material',100],['Alimentação','Lanche equipe',40]];
-let INS=[],ALL=[],E=[],F=[],C=[],MET={},db=null,user=null,cur=null,calM=null,ano=hoje.getFullYear(),modo='festa',pacAdd=0;
+let INS=[],ALL=[],E=[],F=[],C=[],MET=[],SUG=[],db=null,user=null,cur=null,calM=null,ano=hoje.getFullYear(),modo='festa',pacAdd=0;
 try{modo=localStorage.getItem('aa_modo')||'festa'}catch(e){}
 $('#modo').value=modo;
 
@@ -619,24 +631,56 @@ $('#ano').onchange=()=>{ano=+$('#ano').value;render()};
 $('#modo').onchange=()=>{modo=$('#modo').value;try{localStorage.setItem('aa_modo',modo)}catch(e){}render()};
 document.addEventListener('click',e=>{if(e.target.closest('.chip'))return;const c=e.target.closest('.cal .c[data-day]');if(c){abrir(null,{data:c.dataset.day});calc()}});
 
-// ---------- metas ----------
+// ---------- metas (criar, editar, excluir + sugestões) ----------
+const MT={sobra:{n:'Sobra do ano',u:'R$'},faturamento:{n:'Faturamento do ano',u:'R$'},festas:{n:'Nº de festas',u:'n'},ticket:{n:'Ticket médio por festa',u:'R$'},casamentos:{n:'Casamentos no ano',u:'n'},especiais:{n:'Eventos de mês especial',u:'n'},margem:{n:'Margem de lucro',u:'%'},gastos:{n:'Teto de gastos',u:'R$',max:true},custom:{n:'Meta personalizada',u:'n',man:true}};
 function stats(y){const A=F.filter(f=>ativa(f)&&(dref(f)||'').startsWith(String(y)));const fat=A.reduce((a,f)=>a+(+f.valor||0),0),gst=A.reduce((a,f)=>a+gasto(f),0);const comp=C.filter(c=>(c.data||'').startsWith(String(y))).reduce((a,c)=>a+(+c.valor||0),0);
-return{n:A.length,fat,sobra:fat-gst-comp,ticket:A.length?fat/A.length:0,esp:E.filter(f=>ativa(f)&&(f.dataFesta||'').startsWith(String(y))).length}}
+return{A,n:A.length,fat,gst,comp,sobra:fat-gst-comp,ticket:A.length?fat/A.length:0,cas:A.filter(f=>/casam/i.test(f.tipo||'')).length,esp:E.filter(f=>ativa(f)&&(f.dataFesta||'').startsWith(String(y))).length}}
 function mesesRest(){return ano===hoje.getFullYear()?12-hoje.getMonth():ano>hoje.getFullYear()?12:0}
-function metaBars(){const m=MET[ano],st=stats(ano);if(!m)return '';const mr=mesesRest();
-const itens=[['Sobra do ano',m.sobra,st.sobra,R,v=>R(v)+' por mês'],['Faturamento',m.fat,st.fat,R,v=>R(v)+' por mês'],['Nº de festas',m.festas,st.n,v=>String(Math.round(v)),v=>(Math.round(v*10)/10).toLocaleString('pt-BR')+' festas por mês'],['Ticket médio',m.ticket,st.ticket,R,null],['Eventos de mês especial',m.esp,st.esp,v=>String(Math.round(v)),null]].filter(i=>i[1]>0);
-return itens.map(([n,meta,at,fmt,pace])=>{const pc=Math.min(100,Math.round(at/meta*100)),ok=at>=meta,fal=Math.max(0,meta-at);
-return `<div class="mg${ok?' ok':''}"><div class="top"><b>${esc(n)}</b><span>${esc(fmt(at))} de ${esc(fmt(meta))} · ${pc}%</span></div><div class="tr"><span style="width:${pc}%"></span></div><div class="s">${ok?'Meta batida! 🎉':'Faltam '+esc(fmt(fal))+(pace&&mr?' · ritmo: '+esc(pace(fal/mr))+' nos '+mr+(mr===1?' mês':' meses')+' que restam':'')}</div></div>`}).join('')}
-function renderMetas(){const m=MET[ano];$('#mtT').textContent='Metas de '+ano;$('#rMetaT').textContent='Meta de '+ano;
-if(document.activeElement&&!document.activeElement.closest('#mgSobra,#mgFat,#mgFestas,#mgTicket,#mgEsp')||!document.activeElement){$('#mgSobra').value=m&&m.sobra||'';$('#mgFat').value=m&&m.fat||'';$('#mgFestas').value=m&&m.festas||'';$('#mgTicket').value=m&&m.ticket||'';$('#mgEsp').value=m&&m.esp||''}
-const b=metaBars();$('#mgProg').innerHTML=b||'<p class="muted">Você ainda não definiu metas para '+ano+'. Preencha ao lado e clique em “Salvar metas”.</p>';
-$('#rMeta').innerHTML=b?b.split('<div class="mg').slice(1,3).map(x=>'<div class="mg'+x).join('')+'<a class="mais" href="#metas">Ver todas as metas →</a>':'<p class="muted">Defina quanto quer faturar e quantas festas quer fazer em '+ano+'.</p><a class="mais" href="#metas">Definir metas de '+ano+' →</a>'}
-$('#mgSave').onclick=async()=>{if(!db||!user)return;const n=id=>{const v=$(id).value;return v===''?null:+v};const row={user_id:user.id,ano,sobra:n('#mgSobra'),faturamento:n('#mgFat'),festas:n('#mgFestas'),ticket:n('#mgTicket'),especiais:n('#mgEsp'),updated_at:new Date().toISOString()};
-$('#mgSave').disabled=true;const{error}=await db.from('metas').upsert(row,{onConflict:'user_id,ano'});$('#mgSave').disabled=false;
-if(error){$('#mgN').textContent='Não deu para salvar agora. Tente de novo.';return}$('#mgN').textContent='Metas de '+ano+' salvas!';await load()};
-$('#mgSug').onclick=()=>{const p=stats(ano-1);if(!p.n){$('#mgN').textContent='Ainda não há festas em '+(ano-1)+' para usar de base.';return}
-const up=(v,f)=>Math.round(v*f/100)*100;$('#mgSobra').value=up(p.sobra,1.2);$('#mgFat').value=up(p.fat,1.2);$('#mgFestas').value=Math.ceil(p.n*1.2);$('#mgTicket').value=Math.round(p.ticket*1.05/10)*10;$('#mgEsp').value=Math.max(p.esp,1);
-$('#mgN').textContent='Sugestão: '+(ano-1)+' + 20% (ticket + 5%). Ajuste como quiser e clique em Salvar metas.'};
+function mFmt(u,v){return u==='R$'?R(v):(Math.round(v*10)/10).toLocaleString('pt-BR')+(u==='%'?'%':'')}
+function mAtual(m,st){switch(m.tipo){case 'sobra':return st.sobra;case 'faturamento':return st.fat;case 'festas':return st.n;case 'ticket':return st.ticket;case 'casamentos':return st.cas;case 'especiais':return st.esp;case 'margem':return st.fat?st.sobra/st.fat*100:0;case 'gastos':return st.gst+st.comp;default:return +m.atual||0}}
+function metaItem(m,st,acts){const d=MT[m.tipo]||MT.custom,u=m.tipo==='custom'?(m.unidade||'n'):d.u,at=mAtual(m,st),al=+m.alvo||0,mr=mesesRest(),pc=al?Math.round(at/al*100):0;let cls='',txt;
+if(d.max){cls=at>al?' bad':pc>=80?' warn':' ok';txt=at>al?'Passou do teto em '+mFmt(u,at-al):'Dentro do teto — folga de '+mFmt(u,al-at)}
+else{const ok=at>=al,fal=Math.max(0,al-at);cls=ok?' ok':'';txt=ok?'Meta batida! 🎉':'Faltam '+mFmt(u,fal)+(mr&&['sobra','faturamento','festas','casamentos'].includes(m.tipo)?' · ritmo: '+mFmt(u,fal/mr)+' por mês nos '+mr+(mr===1?' mês':' meses')+' que restam':'')}
+const nome=m.tipo==='custom'?m.titulo:d.n;
+return `<div class="mg${cls}"><div class="top"><b>${esc(nome)}</b><span>${esc(mFmt(u,at))} de ${esc(mFmt(u,al))}${d.max?' (teto)':''} · ${Math.min(pc,999)}%</span></div><div class="tr"><span style="width:${Math.min(100,pc)}%"></span></div><div class="s">${esc(txt)}</div>${acts?`<div class="row" style="margin-top:8px"><button class="ghost sm" data-mt-e="${esc(m.id)}">Editar</button><button class="del sm" data-mt-d="${esc(m.id)}">Excluir</button></div>`:''}</div>`}
+function sugMetas(){const p=stats(ano-1),ref=p.n?ano-1:ano,b=p.n?p:stats(ano);if(!b.n)return[];
+const have=new Set(MET.filter(m=>m.ano===ano&&m.tipo!=='custom').map(m=>m.tipo)),tit=new Set(MET.filter(m=>m.ano===ano&&m.tipo==='custom').map(m=>norm(m.titulo)));const out=[];const r5=(v,k)=>Math.max(k,Math.round(v/k)*k);
+const add=(tipo,alvo,why,x={})=>{if(tipo==='custom'?tit.has(norm(x.titulo)):have.has(tipo))return;out.push({tipo,alvo,why,...x})};
+add('sobra',r5(b.sobra*1.2,500),`Em ${ref} sobraram ${R(b.sobra)} depois dos gastos. Subir 20% é um desafio possível.`);
+add('faturamento',r5(b.fat*1.2,500),`Em ${ref} você cobrou ${R(b.fat)} nas festas. Meta de +20%.`);
+add('festas',Math.ceil(b.n*1.2),`Foram ${b.n} festas em ${ref}. Com +20% você passa a ${Math.ceil(b.n*1.2)} (cerca de ${Math.round(b.n*1.2/12*10)/10} por mês).`);
+add('ticket',r5(b.ticket*1.05,10),`Seu ticket médio em ${ref} foi ${R(b.ticket)}. Dá para subir ~5% vendendo +1h, oficinas e o Combo Criativo.`);
+const mg=b.fat?b.sobra/b.fat*100:0;if(mg>0)add('margem',Math.min(95,Math.round(mg+5)),`Em ${ref} sua margem foi ${Math.round(mg)}%. Negociar transporte e equipe pode render +5 pontos.`);
+const gp=b.gst+b.comp;if(gp>0)add('gastos',r5(gp*1.15,500),`Em ${ref} os gastos foram ${R(gp)}. Mantenha o aumento abaixo do das vendas: teto de +15%.`);
+if(b.cas>=1)add('casamentos',Math.max(b.cas+1,Math.ceil(b.cas*1.3)),`Você fez ${b.cas} casamento(s) em ${ref}, com ticket alto. Vale divulgar mais para noivas e cerimonialistas.`);
+add('especiais',Math.max(3,b.esp+1),`Páscoa, Dia das Crianças e Natal rendem datas extras. Cadastre cada um na aba Mês especial.`);
+const mc=Array(12).fill(0);for(const f of b.A){const m=+(f.dataFesta||'').slice(5,7)-1;if(m>=0)mc[m]++}const fr=mc.map((n,i)=>[n,i]).filter(([n,i])=>n<=1).map(([,i])=>MESL[i].toLowerCase());
+if(fr.length&&fr.length<=6)add('custom',fr.length*2,`Em ${ref} você teve 0 ou 1 festa em ${fr.join(', ')}. Planeje promoções 30–60 dias antes e acompanhe aqui.`,{titulo:'Festas nos meses fracos ('+fr.join(', ')+')',unidade:'n',atual:0});
+return out}
+function renderMetas(){const st=stats(ano),L=MET.filter(m=>m.ano===ano);$('#mtT').textContent='Metas de '+ano;$('#rMetaT').textContent='Meta de '+ano;
+$('#mgProg').innerHTML=L.length?L.map(m=>metaItem(m,st,true)).join(''):'<p class="muted">Você ainda não tem metas para '+ano+'. Clique em “+ Nova meta” ou adicione uma sugestão ao lado.</p>';
+SUG=sugMetas();$('#sgAllB').hidden=!SUG.length;
+$('#sgL').innerHTML=SUG.length?SUG.map((g,i)=>{const d=MT[g.tipo],u=g.tipo==='custom'?g.unidade:d.u;return `<div class="sg"><b>${esc(g.tipo==='custom'?g.titulo:d.n)}</b><span class="v">Meta sugerida: ${esc(mFmt(u,g.alvo))}${d.max?' (teto)':''}</span><p>${esc(g.why)}</p><button class="pri sm" data-sg="${i}">Adicionar</button></div>`}).join(''):'<p class="muted">'+(stats(ano-1).n||st.n?'Você já adicionou todas as metas sugeridas. 👏':'Assim que houver festas lançadas, o app sugere metas para você.')+'</p>';
+$('#rMeta').innerHTML=L.length?L.slice(0,3).map(m=>metaItem(m,st,false)).join('')+'<a class="mais" href="#metas">Ver todas as metas →</a>':'<p class="muted">Defina quanto quer faturar e quantas festas quer fazer em '+ano+'.</p><a class="mais" href="#metas">Definir metas de '+ano+' →</a>'}
+// modal CRUD
+let mdCur=null;
+function mdTipoUpd(){const c=$('#mdTipo').value==='custom';$('#mdLT').hidden=!c;$('#mdLU').hidden=!c;$('#mdLA').hidden=!c;$('#mdHint').textContent=c?'Você atualiza o valor atual sempre que quiser, editando a meta.':'O app acompanha esta meta sozinho, com base nas festas lançadas.'}
+function mdOpen(m,pre){mdCur=m||null;$('#mdT').textContent=m?'Editar meta':'Nova meta';$('#mdTipo').innerHTML=Object.entries(MT).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');const x=m||pre||{tipo:'sobra'};
+$('#mdTipo').value=x.tipo;$('#mdTit').value=x.titulo||'';$('#mdAlvo').value=x.alvo??'';$('#mdUni').value=x.unidade||'n';$('#mdAtual').value=x.atual??'';mdTipoUpd();$('#mdErr').textContent='';$('#ovM').classList.add('on');setTimeout(()=>$('#mdAlvo').focus(),30)}
+function mdFechar(){$('#ovM').classList.remove('on')}
+$('#mdTipo').onchange=mdTipoUpd;$('#mdX').onclick=mdFechar;$('#ovM').onclick=e=>{if(e.target.id==='ovM')mdFechar()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')mdFechar()});
+$('#mtNova').onclick=()=>mdOpen();
+$('#mdSave').onclick=async()=>{if(!db||!user)return;const tipo=$('#mdTipo').value,alvo=+$('#mdAlvo').value,c=tipo==='custom';
+if(!(alvo>0)){$('#mdErr').textContent='Digite o valor da meta.';return}if(c&&!$('#mdTit').value.trim()){$('#mdErr').textContent='Dê um nome para a meta.';return}
+const row={ano:mdCur?mdCur.ano:ano,tipo,titulo:c?$('#mdTit').value.trim():null,alvo,atual:c?(+$('#mdAtual').value||0):null,unidade:c?$('#mdUni').value:null,updated_at:new Date().toISOString()};
+$('#mdSave').disabled=true;const{error}=await(mdCur?db.from('metas').update(row).eq('id',mdCur.id):db.from('metas').insert({...row,user_id:user.id}));$('#mdSave').disabled=false;
+if(error){$('#mdErr').textContent='Não deu para salvar agora. Tente de novo.';return}mdFechar();await load()};
+document.addEventListener('click',async e=>{
+const ed=e.target.closest('[data-mt-e]');if(ed){const m=MET.find(x=>x.id===ed.dataset.mtE);if(m)mdOpen(m);return}
+const dl=e.target.closest('[data-mt-d]');if(dl&&db){if(dl.dataset.ok){await db.from('metas').delete().eq('id',dl.dataset.mtD);await load()}else{dl.dataset.ok=1;dl.textContent='Confirmar exclusão'}return}
+const sg=e.target.closest('[data-sg]');if(sg&&db&&user){const g=SUG[+sg.dataset.sg];if(!g)return;sg.disabled=true;await db.from('metas').insert({user_id:user.id,ano,tipo:g.tipo,titulo:g.tipo==='custom'?g.titulo:null,alvo:g.alvo,atual:g.tipo==='custom'?(g.atual||0):null,unidade:g.tipo==='custom'?g.unidade:null});await load()}});
+$('#sgAllB').onclick=async()=>{if(!db||!user||!SUG.length)return;$('#sgAllB').disabled=true;await db.from('metas').insert(SUG.map(g=>({user_id:user.id,ano,tipo:g.tipo,titulo:g.tipo==='custom'?g.titulo:null,alvo:g.alvo,atual:g.tipo==='custom'?(g.atual||0):null,unidade:g.tipo==='custom'?g.unidade:null})));$('#sgAllB').disabled=false;await load()};
 $('#cPrev').onclick=()=>{let[y,m]=calM;m--;if(m<0){m=11;y--}calM=[y,m];renderCal()};
 $('#cNext').onclick=()=>{let[y,m]=calM;m++;if(m>11){m=0;y++}calM=[y,m];renderCal()};
 $('#copiar').onclick=async()=>{const rows=[['Data da festa','Fechamento','Cliente','Criança','Tipo','Horas','Local','Valor','Sinal','Gastos','Sobrou','Situação','Pago tudo','Mês especial']];for(const f of [...ALL].sort((a,b)=>a.dataFesta<b.dataFesta?-1:1))rows.push([f.dataFesta,f.dataFechamento,f.cliente,f.crianca,f.tipo,f.horas||'',f.local,f.valor,f.sinal,gasto(f),sobra(f),f.status,f.quitado?'sim':'não',f.especial||'']);
@@ -660,7 +704,7 @@ function lists(){const base=['Recreação infantil','Casamento','Brinquedoteca',
 const toRow=d=>({cliente:d.cliente,crianca:d.crianca,tipo:d.tipo,data_festa:d.dataFesta||null,data_fechamento:d.dataFechamento||null,local:d.local,horas:d.horas||null,valor:d.valor,sinal:d.sinal,quitado:d.quitado,status:d.status,custos:d.custos,obs:d.obs,especial:d.especial||null,telefone:d.telefone||'',idade:d.idade||null,qtd_criancas:d.qtd||null,horario:d.horario||null,endereco:d.endereco||''});
 const fromRow=r=>({id:r.id,cliente:r.cliente||'',crianca:r.crianca||'',tipo:r.tipo||'',dataFesta:r.data_festa||'',dataFechamento:r.data_fechamento||'',local:r.local||'',horas:r.horas||0,valor:+r.valor||0,sinal:+r.sinal||0,quitado:!!r.quitado,status:r.status||'confirmada',custos:Array.isArray(r.custos)?r.custos:[],obs:r.obs||'',especial:r.especial||'',telefone:r.telefone||'',idade:r.idade||'',qtd:r.qtd_criancas||'',horario:(r.horario||'').slice(0,5),endereco:r.endereco||''});
 let primeira=true;
-async function load(){const[a,b,mt]=await Promise.all([db.from('festas').select('*').order('data_festa'),db.from('compras').select('*'),db.from('metas').select('*')]);MET={};for(const r of (mt.data||[]))MET[r.ano]={sobra:+r.sobra||0,fat:+r.faturamento||0,festas:+r.festas||0,ticket:+r.ticket||0,esp:+r.especiais||0};
+async function load(){const[a,b,mt]=await Promise.all([db.from('festas').select('*').order('data_festa'),db.from('compras').select('*'),db.from('metas').select('*')]);MET=(mt.data||[]).map(r=>({id:r.id,ano:r.ano,tipo:r.tipo,titulo:r.titulo||'',alvo:+r.alvo||0,atual:r.atual==null?null:+r.atual,unidade:r.unidade||''}));
 if(a.error){$('#st').hidden=false;$('#st').textContent='Não foi possível carregar as festas. Verifique a conexão.';return}
 ALL=a.data.map(fromRow);F=ALL.filter(f=>!f.especial);E=ALL.filter(f=>f.especial);C=(b.data||[]).map(r=>({id:r.id,data:r.data||'',desc:r.descricao||'',cat:r.cat||'Material',valor:+r.valor||0}));
 $('#st').hidden=true;delete $('#st').dataset.block;if(primeira){primeira=false;anos()}lists();render();rota()}
