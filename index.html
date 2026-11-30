@@ -182,6 +182,22 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 .mg.bad .tr span{background:var(--red)}.mg.warn .tr span{background:var(--yel)}
 button.sm{min-height:36px;padding:4px 14px;font-size:14px}
 .sg{padding:14px;border-radius:16px;background:var(--soft2);margin-bottom:10px}.sg b{font:600 17px Fredoka,sans-serif}.sg .v{display:block;font-weight:800;color:var(--pinkd);margin-top:2px}.sg p{margin:4px 0 8px;font-size:14px;line-height:1.45}
+.mhero{background:linear-gradient(135deg,#1f1946 0%,#3b2a7a 55%,#6a2a8c 100%);color:#fff;border:0;position:relative;overflow:hidden;padding:24px}
+.mhero::after{content:"";position:absolute;width:260px;height:260px;right:-80px;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(255,95,184,.5),transparent 68%);pointer-events:none}
+.mh{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(220px,300px);gap:24px;align-items:center;position:relative;z-index:1}
+.ring{width:150px;height:150px}.mh-t h2{font-size:30px;margin:0 0 4px}.mh-t p{margin:0 0 14px;color:#e6defc;font-size:16px;max-width:60ch}
+.mh-c{display:flex;gap:10px;flex-wrap:wrap}.mh-c span{background:rgba(255,255,255,.12);border-radius:14px;padding:9px 14px;font-size:13px;color:#d9d0ff;font-weight:700}.mh-c b{display:block;font:600 22px Fredoka,sans-serif;color:#fff}
+.mh-v{border-radius:18px;padding:16px;background:rgba(255,255,255,.12);display:flex;flex-direction:column;gap:2px}.mh-v span{font-size:26px}.mh-v b{font:600 20px Fredoka,sans-serif}.mh-v small{color:#d9d0ff;font-size:13px;line-height:1.4}
+.mh-v.ok{outline:2px solid #6fe09d}.mh-v.warn{outline:2px solid #fdb913}.mh-v.bad{outline:2px solid #ff7a70}
+.vr{border-left:5px solid var(--line);padding:12px 14px;border-radius:12px;background:var(--soft2);margin-bottom:10px}.vr.ok{border-color:var(--grn)}.vr.warn{border-color:var(--yel)}.vr.bad{border-color:var(--red)}.vr.info{border-color:var(--blue)}
+.vr b{display:block;font-size:15.5px}.vr p{margin:5px 0;font-size:14.5px;line-height:1.5}.vr .dica{color:var(--mute)}.vr button{margin-top:4px}
+.vd{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;margin-bottom:12px;background:var(--soft)}.vd>span{font-size:26px}.vd b{font:600 18px Fredoka,sans-serif}.vd.ok{background:light-dark(#e2f7ea,#173b28)}.vd.warn{background:light-dark(#fff3cf,#3d3315)}.vd.bad{background:light-dark(#ffe3e0,#43211f)}
+.pl{height:240px}.pcol{display:flex;flex-direction:column;justify-content:flex-end;height:100%}.pb{display:flex;gap:2px;align-items:flex-end;flex:1;min-height:0}.pb i{flex:1;border-radius:4px 4px 0 0;min-height:2px;display:block}.pcol .m{text-align:center;font-size:12px;color:var(--mute);padding-top:4px;font-weight:700}
+.bs .num{font-size:22px}
+.bds{display:flex;gap:10px;flex-wrap:wrap}.bd{flex:1 1 90px;text-align:center;padding:12px 6px;border-radius:16px;background:var(--soft2);opacity:.45;filter:grayscale(1)}.bd.on{opacity:1;filter:none;background:light-dark(#ffe9f5,#3a1f45);outline:2px solid var(--pink)}.bd span{font-size:28px;display:block}.bd b{display:block;font-size:13px}.bd small{color:var(--mute);font-weight:700}
+.sgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}.sgg .sg{margin:0}
+@media(max-width:1100px){.mh{grid-template-columns:130px minmax(0,1fr)}.mh-v{grid-column:1/-1}.ring{width:130px;height:130px}}
+@media(max-width:600px){.mh{grid-template-columns:1fr;justify-items:center;text-align:center}.mh-c{justify-content:center}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
@@ -270,10 +286,18 @@ button.sm{min-height:36px;padding:4px 14px;font-size:14px}
 </section>
 
 <section data-v="metas">
-<div class="g2">
+<div class="card mhero" id="mHero"></div>
+<div class="g2" style="margin-top:18px">
 <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 id="mtT" style="margin:0">Metas</h2><button class="pri" id="mtNova">+ Nova meta</button></div><div id="mgProg"></div></div>
-<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Sugestões do app</h2><button class="ghost" id="sgAllB" hidden>Adicionar todas</button></div><p class="muted" style="margin-top:0">Metas calculadas com base nas suas festas do ano anterior. Adicione as que fizerem sentido e depois edite os valores.</p><div id="sgL"></div></div>
-</div></section>
+<div class="card"><h2>Será que dá? <span class="note" style="font-family:Nunito">análise automática das suas metas</span></h2><div id="mAn"></div></div>
+</div>
+<div class="g2" style="margin-top:18px">
+<div class="card"><h2>Plano mês a mês</h2><p class="note" id="mPlanT"></p><div class="chart pl" id="mPlan"></div><div class="leg"><span><i style="background:var(--pink)"></i>Meta do mês</span><span><i style="background:var(--blue);opacity:.45"></i>Ano anterior</span><span><i style="background:var(--grn)"></i>Realizado</span></div></div>
+<div class="card"><h2 id="mBaseT">Seu ponto de partida</h2><div class="grid" id="mBase"></div><h3 style="margin-top:20px">Conquistas</h3><div class="bds" id="mBadges"></div></div>
+</div>
+<div class="card" style="margin-top:18px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Sugestões do app</h2><button class="ghost" id="sgAllB" hidden>Adicionar todas</button></div><p class="muted" style="margin-top:0">Metas calculadas com base nas suas festas do ano anterior. Adicione as que fizerem sentido e depois edite os valores.</p><div class="sgg" id="sgL"></div></div>
+</section>
+
 
 
 <section data-v="especial">
@@ -342,6 +366,10 @@ button.sm{min-height:36px;padding:4px 14px;font-size:14px}
 <label id="mdLA">Quanto você já tem hoje<input id="mdAtual" type="number" step="any" inputmode="decimal"></label></div>
 <p class="note" id="mdHint"></p><p class="note" id="mdErr" role="alert"></p>
 <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="pri" id="mdSave" type="button">Salvar meta</button></div></div></div>
+
+<div class="ov" id="ovA" role="dialog" aria-modal="true" aria-labelledby="anT"><div class="modal" style="max-width:660px">
+<div class="row" style="justify-content:space-between"><h2 id="anT" style="margin:0">Será que essa meta é possível?</h2><button class="ghost" id="anX" type="button">Fechar</button></div>
+<div id="anB" style="margin-top:14px"></div></div></div>
 
 <script>
 {
@@ -657,8 +685,63 @@ add('especiais',Math.max(3,b.esp+1),`Páscoa, Dia das Crianças e Natal rendem d
 const mc=Array(12).fill(0);for(const f of b.A){const m=+(f.dataFesta||'').slice(5,7)-1;if(m>=0)mc[m]++}const fr=mc.map((n,i)=>[n,i]).filter(([n,i])=>n<=1).map(([,i])=>MESL[i].toLowerCase());
 if(fr.length&&fr.length<=6)add('custom',fr.length*2,`Em ${ref} você teve 0 ou 1 festa em ${fr.join(', ')}. Planeje promoções 30–60 dias antes e acompanhe aqui.`,{titulo:'Festas nos meses fracos ('+fr.join(', ')+')',unidade:'n',atual:0});
 return out}
-function renderMetas(){const st=stats(ano),L=MET.filter(m=>m.ano===ano);$('#mtT').textContent='Metas de '+ano;$('#rMetaT').textContent='Meta de '+ano;
-$('#mgProg').innerHTML=L.length?L.map(m=>metaItem(m,st,true)).join(''):'<p class="muted">Você ainda não tem metas para '+ano+'. Clique em “+ Nova meta” ou adicione uma sugestão ao lado.</p>';
+function mensal(y){const o={n:Array(12).fill(0),sobra:Array(12).fill(0),fat:Array(12).fill(0)};const st=stats(y);for(const f of st.A){const m=+(dref(f)||'').slice(5,7)-1;if(m<0)continue;o.n[m]++;o.sobra[m]+=sobra(f);o.fat[m]+=+f.valor||0}for(const c of C){if((c.data||'').startsWith(String(y))){const m=+c.data.slice(5,7)-1;if(m>=0)o.sobra[m]-=+c.valor||0}}return o}
+function metasAno(){const g={};for(const m of MET.filter(x=>x.ano===ano&&x.tipo!=='custom'))g[m.tipo]=m.alvo;return g}
+let ADJ=[];
+function analise(){const G=metasAno(),ref=stats(ano-1).n?ano-1:ano,b=stats(ref),ck=[];ADJ=[];
+if(!b.n){return{ref,b,ck:[{tipos:['*'],nivel:'info',titulo:'Ainda sem histórico',texto:'Lance suas festas para eu comparar as metas com o que você já faz.'}],worst:'info'}}
+const mgb=b.fat?b.sobra/b.fat:.7,gpf=(b.gst+b.comp)/b.n,tb=b.ticket,nb=b.n,mm=mensal(ref),bm=Math.max(...mm.n),avg=nb/12;
+const Tu=G.ticket||tb,mu=G.margem?G.margem/100:mgb;
+const adj=(label,tipo,alvo)=>{ADJ.push({label,tipo,alvo});return ADJ.length-1};
+const nf=[G.festas,G.faturamento?G.faturamento/Tu:0,G.sobra?G.sobra/(Tu*mu):0].filter(x=>x>0);
+if(nf.length){const need=Math.max(...nf),r=need/nb,pm=need/12;let niv=r<=1.1?'ok':r<=1.4?'warn':'bad';
+let tx=`Para essa conta fechar${G.ticket?` com ticket de ${R(Tu)}`:` com o seu ticket de ${ref} (${R(tb)})`} você precisa de cerca de ${Math.ceil(need)} festas em ${ano} (${(Math.round(pm*10)/10).toLocaleString('pt-BR')} por mês). Em ${ref} foram ${nb} festas (${(Math.round(avg*10)/10).toLocaleString('pt-BR')} por mês, e seu melhor mês teve ${bm}). `+(r>1?`Isso é ${Math.round((r-1)*100)}% a mais.`:`Isso é ${Math.round((1-r)*100)}% a menos.`);
+let dica='',aj=null;const alvoMon=G.sobra?G.sobra/(nb*1.2*mu):G.faturamento?G.faturamento/(nb*1.2):0;
+if(niv!=='ok'&&alvoMon>tb){const t=Math.round(alvoMon/10)*10;dica=`💡 Alternativa: com ${Math.ceil(nb*1.2)} festas (+20%, um crescimento realista) o ticket médio teria de ser ${R(t)}. Dá para chegar vendendo +1h, oficinas e o Combo Criativo.`;aj=adj('Ajustar ticket para '+R(t),'ticket',t)}
+else if(niv!=='ok')dica='💡 Divulgue mais nos meses fracos e feche as datas especiais (Páscoa, Dia das Crianças, Natal) para aumentar o número de festas.';
+else dica='💡 Está dentro do que você já fez. Mantenha o ritmo e use os meses fracos para crescer.';
+ck.push({tipos:['sobra','faturamento','festas'],nivel:niv,titulo:niv==='ok'?'Número de festas: realista':niv==='warn'?'Número de festas: puxado, mas possível':'Número de festas: muito acima do que você faz hoje',texto:tx,dica,aj})}
+if(G.faturamento&&G.festas&&G.ticket){const calc=G.festas*G.ticket,d=(calc-G.faturamento)/G.faturamento;if(Math.abs(d)>.1){const t=Math.round(G.faturamento/G.festas/10)*10,n=Math.ceil(G.faturamento/G.ticket);ck.push({tipos:['faturamento','festas','ticket'],nivel:'bad',titulo:'A conta não bate: festas × ticket ≠ faturamento',texto:`${G.festas} festas × ${R(G.ticket)} dá ${R(calc)}, mas sua meta de faturamento é ${R(G.faturamento)} (${d>0?'sobra':'falta'} ${R(Math.abs(calc-G.faturamento))}).`,dica:`💡 Para fechar em ${R(G.faturamento)}: ou ticket de ${R(t)} com ${G.festas} festas, ou ${n} festas com ticket de ${R(G.ticket)}.`,aj:adj('Ajustar ticket para '+R(t),'ticket',t)})}else ck.push({tipos:['faturamento','festas','ticket'],nivel:'ok',titulo:'Festas × ticket = faturamento ✔',texto:`${G.festas} festas × ${R(G.ticket)} ≈ ${R(calc)}. A conta fecha com a sua meta de faturamento.`,dica:'',aj:null})}
+if(G.sobra&&G.faturamento){const im=G.sobra/G.faturamento;let niv=im>=1?'bad':im>mgb+.1?'bad':im>mgb+.04?'warn':'ok';ck.push({tipos:['sobra','faturamento','margem','gastos'],nivel:niv,titulo:niv==='ok'?'Margem necessária: realista':'Margem necessária: acima da sua',texto:`Para sobrar ${R(G.sobra)} de ${R(G.faturamento)} cobrados, ${Math.round(im*100)}% do faturamento precisa virar lucro. Em ${ref} foi ${Math.round(mgb*100)}%. Seus gastos teriam de ficar em ${R(Math.max(0,G.faturamento-G.sobra))}.`,dica:niv==='ok'?'':'💡 Reduza custos fixos por festa (transporte e equipe) ou suba o valor cobrado; senão, diminua a meta de sobra.',aj:niv==='ok'?null:adj('Ajustar sobra para '+R(Math.round(G.faturamento*(mgb+.04)/500)*500),'sobra',Math.round(G.faturamento*(mgb+.04)/500)*500)})}
+if(G.ticket){const v=(G.ticket-tb)/tb;const niv=v>.6?'bad':v>.3?'warn':v<-.05?'warn':'ok';const t=Math.round(tb*1.1/10)*10;ck.push({tipos:['ticket'],nivel:niv,titulo:niv==='ok'?'Ticket médio: realista':v<0?'Ticket médio abaixo do que você cobra':'Ticket médio: aumento grande',texto:`Seu ticket médio em ${ref} foi ${R(tb)}; a meta é ${R(G.ticket)} (${v>=0?'+':''}${Math.round(v*100)}%).`,dica:niv==='ok'?'💡 Um aumento de até ~10% se consegue com +1h, oficina e combo.':v<0?'💡 Sua meta está abaixo do que você já cobra. Dá para subir.':`💡 Um aumento de ${Math.round(v*100)}% pede um pacote bem mais caro (ex.: casamento + oficinas). Um passo mais seguro é ${R(t)} (+10%).`,aj:niv==='ok'?null:adj('Ajustar ticket para '+R(v<0?tb:t),'ticket',v<0?Math.round(tb/10)*10:t)})}
+if(G.margem){const d=G.margem-mgb*100,niv=d>10?'bad':d>5?'warn':'ok';ck.push({tipos:['margem'],nivel:niv,titulo:niv==='ok'?'Margem: realista':'Margem: acima da sua',texto:`Em ${ref} sua margem foi ${Math.round(mgb*100)}%; a meta é ${G.margem}% (${d>=0?'+':''}${Math.round(d)} pontos).`,dica:niv==='ok'?'':'💡 Negocie transporte (Uber × carro), padronize o valor da equipe e suba o preço das festas com menos margem.',aj:niv==='ok'?null:adj('Ajustar margem para '+Math.round(mgb*100+5)+'%','margem',Math.round(mgb*100+5))})}
+if(G.gastos){const fp=G.festas||(nf.length?Math.ceil(Math.max(...nf)):nb),exp=fp*gpf,niv=G.gastos<exp*.85?'warn':'ok';const out=[];if(G.sobra&&G.faturamento&&G.gastos>G.faturamento-G.sobra)out.push(`Para sobrar ${R(G.sobra)} de ${R(G.faturamento)}, os gastos precisam ficar até ${R(G.faturamento-G.sobra)} — seu teto está acima disso.`);ck.push({tipos:['gastos'],nivel:out.length?'warn':niv,titulo:out.length||niv==='warn'?'Teto de gastos: confira':'Teto de gastos: realista',texto:`Com ~${fp} festas e o gasto médio de ${ref} (${R(gpf)} por festa), os gastos seriam cerca de ${R(exp)}. Seu teto é ${R(G.gastos)}. `+out.join(' '),dica:niv==='warn'?'💡 O teto está apertado para esse número de festas. Reveja transporte e equipe ou aumente o teto.':'',aj:null})}
+if(G.casamentos){const r=b.cas?G.casamentos/b.cas:99;ck.push({tipos:['casamentos'],nivel:r<=1.4?'ok':r<=2?'warn':'bad',titulo:'Casamentos',texto:`Em ${ref} você fez ${b.cas}; a meta é ${G.casamentos}.`,dica:r>1.4?'💡 Para dobrar casamentos, divulgue para cerimonialistas e salões parceiros.':'',aj:null})}
+if(G.especiais){ck.push({tipos:['especiais'],nivel:G.especiais<=Math.max(3,b.esp+2)?'ok':'warn',titulo:'Eventos de mês especial',texto:`Em ${ref} foram ${b.esp}; a meta é ${G.especiais}. As datas fortes são Páscoa, Dia das Mães, Dia das Crianças e Natal.`,dica:'',aj:null})}
+if(ano===hoje.getFullYear()&&G.sobra){const mr=hoje.getMonth()+(hoje.getDate()/30),at=mAtual({tipo:'sobra'},stats(ano)),proj=at/mr*12,pc=proj/G.sobra;ck.push({tipos:['sobra'],nivel:pc>=1?'ok':pc>=.8?'warn':'bad',titulo:'Projeção para o fim do ano',texto:`No ritmo de ${ano} até agora (${R(at)}), você termina o ano com cerca de ${R(proj)} de sobra — ${Math.round(pc*100)}% da meta.`,dica:pc>=1?'💡 Mantendo o ritmo você bate a meta.':'💡 Para fechar a meta, aumente o número de festas nos meses que restam ou o ticket das próximas.',aj:null})}
+const ord={ok:0,info:0,warn:1,bad:2};const worst=ck.reduce((a,c)=>ord[c.nivel]>ord[a]?c.nivel:a,'ok');return{ref,b,ck,worst,G,need:nf.length?Math.max(...nf):0}}
+function vrHTML(ck){const ic={ok:'✅',warn:'⚠️',bad:'❌',info:'ℹ️'};return ck.map(c=>`<div class="vr ${c.nivel}"><b>${ic[c.nivel]} ${esc(c.titulo)}</b><p>${esc(c.texto)}</p>${c.dica?`<p class="dica">${esc(c.dica)}</p>`:''}${c.aj!=null?`<button class="pri sm" data-adj="${c.aj}">Aplicar: ${esc(ADJ[c.aj].label)}</button>`:''}</div>`).join('')}
+const VER={ok:['✅','Meta realista','Os números conversam entre si e estão dentro do que você já faz.'],warn:['⚠️','Puxada, mas possível','Dá para chegar lá, mas exige um esforço acima do que você fez no ano passado.'],bad:['❌','Precisa de ajuste','Há números que não fecham ou estão muito acima da sua realidade. Veja as sugestões.'],info:['ℹ️','Sem histórico','Lance festas para eu comparar.']};
+function anAbrir(tipo){const a=analise();const rel=a.ck.filter(c=>c.tipos.includes('*')||c.tipos.includes(tipo));let w=rel.reduce((x,c)=>({ok:0,info:0,warn:1,bad:2}[c.nivel]>{ok:0,info:0,warn:1,bad:2}[x]?c.nivel:x),'ok');const v=VER[w];
+$('#anB').innerHTML=`<div class="vd ${w}"><span>${v[0]}</span><div><b>${v[1]}</b><div class="note">${v[2]}</div></div></div>`+(rel.length?vrHTML(rel):'<p class="muted">Meta salva. Esta meta é acompanhada automaticamente.</p>');$('#ovA').classList.add('on')}
+function renderMetas(){const st=stats(ano),L=MET.filter(m=>m.ano===ano),an=analise(),ref=an.ref,b=an.b;$('#mtT').textContent='Metas de '+ano;$('#rMetaT').textContent='Meta de '+ano;
+// progresso geral
+const pcs=L.filter(m=>m.tipo!=='gastos').map(m=>{const al=+m.alvo||0;return al?Math.min(100,mAtual(m,st)/al*100):0});const pc=pcs.length?Math.round(pcs.reduce((a,x)=>a+x,0)/pcs.length):0;const batidas=pcs.filter(x=>x>=100).length;
+const hy=hoje.getFullYear(),dias=ano>hy?Math.ceil((new Date(ano,0,1)-hoje)/864e5):ano===hy?Math.ceil((new Date(ano,11,31)-hoje)/864e5):0;
+const esp=ano===hy?Math.round(((hoje-new Date(ano,0,1))/864e5)/365*100):0;
+let msg;if(!L.length)msg='Defina sua primeira meta e eu monto o plano do ano — e te digo se ela é realista.';else if(ano>hy)msg=`${ano} começa em ${dias} dias. ${an.worst==='ok'?'Suas metas combinam com o que você já faz. Bora! 🚀':'Confira a análise ao lado e ajuste o que estiver puxado demais.'}`;else if(ano===hy)msg=pc>=esp-3?'Você está no ritmo — ou à frente! 🚀 Continue assim.':`Você está ${esp-pc} pontos atrás do ritmo ideal para o ano. Ainda dá para recuperar! 💪`;else msg='Ano encerrado. Veja como terminou e use como base para o próximo.';
+const C2=2*Math.PI*52,V=VER[L.length?an.worst:'info'];
+const festMes=an.need?Math.ceil(an.need)/12:0;
+$('#mHero').innerHTML=`<div class="mh"><svg viewBox="0 0 120 120" class="ring" role="img" aria-label="${pc}% das metas"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="#ff5fb8" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C2*pc/100} ${C2}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" fill="#fff" font-size="30" font-family="Fredoka,sans-serif" font-weight="600">${pc}%</text><text x="60" y="78" text-anchor="middle" fill="#d9d0ff" font-size="11" font-weight="700">das metas</text></svg>
+<div class="mh-t"><h2>Rumo a ${ano}</h2><p>${esc(msg)}</p><div class="mh-c"><span><b>${ano>hy?dias:ano===hy?dias:0}</b>${ano>hy?'dias para começar':'dias até o fim do ano'}</span><span><b>${batidas}/${L.filter(m=>m.tipo!=='gastos').length}</b>metas batidas</span>${festMes?`<span><b>${(Math.round(festMes*10)/10).toLocaleString('pt-BR')}</b>festas por mês necessárias</span>`:''}${b.n?`<span><b>${(Math.round(b.n/12*10)/10).toLocaleString('pt-BR')}</b>festas por mês em ${ref}</span>`:''}</div></div>
+<div class="mh-v ${L.length?an.worst:'info'}"><span>${V[0]}</span><b>${V[1]}</b><small>${V[2]}</small></div></div>`;
+$('#mgProg').innerHTML=L.length?L.map(m=>metaItem(m,st,true)).join(''):'<p class="muted">Você ainda não tem metas para '+ano+'. Clique em “+ Nova meta” ou adicione uma sugestão abaixo.</p>';
+$('#mAn').innerHTML=L.length?`<div class="vd ${an.worst}"><span>${V[0]}</span><div><b>${V[1]}</b><div class="note">${V[2]}</div></div></div>`+vrHTML(an.ck):'<p class="muted">Adicione uma meta e eu analiso se ela é possível, comparando com o que você fez em '+ref+'.</p>';
+// ponto de partida
+$('#mBaseT').textContent='Seu ponto de partida ('+ref+')';
+const mm=mensal(ref),bi=mm.sobra.indexOf(Math.max(...mm.sobra));
+$('#mBase').innerHTML=b.n?[['Festas',b.n,(Math.round(b.n/12*10)/10).toLocaleString('pt-BR')+' por mês'],['Ticket médio',R(b.ticket),'por festa'],['Margem',Math.round(b.fat?b.sobra/b.fat*100:0)+'%','do cobrado virou lucro'],['Sobra do ano',R(b.sobra),'depois dos gastos'],['Melhor mês',MESL[bi],R(mm.sobra[bi])+' · '+mm.n[bi]+' festas'],['Faturamento',R(b.fat),'cobrado no ano']].map(k=>`<div class="kpi bs"><div class="l">${esc(k[0])}</div><div class="num">${esc(k[1])}</div><div class="s">${esc(k[2])}</div></div>`).join(''):'<p class="muted">Sem festas em '+ref+' para usar de base.</p>';
+// conquistas
+const BD=[[10,'🌱','Largada'],[25,'🔥','Aquecendo'],[50,'⭐','Metade do caminho'],[75,'🚀','Reta final'],[100,'🏆','Meta batida']];
+$('#mBadges').innerHTML=BD.map(x=>`<div class="bd${pc>=x[0]?' on':''}"><span>${x[1]}</span><b>${x[2]}</b><small>${x[0]}%</small></div>`).join('');
+// plano mês a mês
+const G=an.G||{},key=G.sobra?'sobra':G.faturamento?'fat':null;
+if(key&&b.n){const tot=G.sobra||G.faturamento,w=mm.n.map(n=>n+.5),sw=w.reduce((a,x)=>a+x,0),plan=w.map(x=>tot*x/sw),refv=key==='sobra'?mm.sobra:mm.fat,rl=ano===ref?[]:mensal(ano)[key==='sobra'?'sobra':'fat'];
+const mx=Math.max(1,...plan,...refv.map(v=>Math.max(0,v)),...(rl.length?rl.map(v=>Math.max(0,v)):[0]));
+$('#mPlanT').textContent='Quanto precisa entrar por mês para bater a meta de '+(key==='sobra'?'sobra':'faturamento')+' ('+R(tot)+'), respeitando os meses fortes e fracos de '+ref+'.';
+$('#mPlan').innerHTML=plan.map((v,i)=>`<div class="pcol" title="${MESL[i]}: meta ${R(v)} · ${ref}: ${R(refv[i])}${rl.length?' · '+ano+': '+R(rl[i]):''}"><div class="pb"><i style="height:${Math.max(0,refv[i])/mx*100}%;background:var(--blue);opacity:.45"></i><i style="height:${v/mx*100}%;background:var(--pink)"></i>${rl.length?`<i style="height:${Math.max(0,rl[i])/mx*100}%;background:var(--grn)"></i>`:''}</div><div class="m">${MES[i]}</div></div>`).join('')}
+else{$('#mPlanT').textContent='Defina uma meta de sobra ou de faturamento para ver o plano mês a mês.';$('#mPlan').innerHTML=''}
+// sugestões
 SUG=sugMetas();$('#sgAllB').hidden=!SUG.length;
 $('#sgL').innerHTML=SUG.length?SUG.map((g,i)=>{const d=MT[g.tipo],u=g.tipo==='custom'?g.unidade:d.u;return `<div class="sg"><b>${esc(g.tipo==='custom'?g.titulo:d.n)}</b><span class="v">Meta sugerida: ${esc(mFmt(u,g.alvo))}${d.max?' (teto)':''}</span><p>${esc(g.why)}</p><button class="pri sm" data-sg="${i}">Adicionar</button></div>`}).join(''):'<p class="muted">'+(stats(ano-1).n||st.n?'Você já adicionou todas as metas sugeridas. 👏':'Assim que houver festas lançadas, o app sugere metas para você.')+'</p>';
 $('#rMeta').innerHTML=L.length?L.slice(0,3).map(m=>metaItem(m,st,false)).join('')+'<a class="mais" href="#metas">Ver todas as metas →</a>':'<p class="muted">Defina quanto quer faturar e quantas festas quer fazer em '+ano+'.</p><a class="mais" href="#metas">Definir metas de '+ano+' →</a>'}
@@ -669,13 +752,16 @@ function mdOpen(m,pre){mdCur=m||null;$('#mdT').textContent=m?'Editar meta':'Nova
 $('#mdTipo').value=x.tipo;$('#mdTit').value=x.titulo||'';$('#mdAlvo').value=x.alvo??'';$('#mdUni').value=x.unidade||'n';$('#mdAtual').value=x.atual??'';mdTipoUpd();$('#mdErr').textContent='';$('#ovM').classList.add('on');setTimeout(()=>$('#mdAlvo').focus(),30)}
 function mdFechar(){$('#ovM').classList.remove('on')}
 $('#mdTipo').onchange=mdTipoUpd;$('#mdX').onclick=mdFechar;$('#ovM').onclick=e=>{if(e.target.id==='ovM')mdFechar()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')mdFechar()});
-$('#mtNova').onclick=()=>mdOpen();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){mdFechar();$('#ovA').classList.remove('on')}});
+$('#mtNova').onclick=()=>mdOpen();$('#anX').onclick=()=>$('#ovA').classList.remove('on');$('#ovA').onclick=e=>{if(e.target.id==='ovA')$('#ovA').classList.remove('on')};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-adj]');if(!b||!db||!user)return;const a=ADJ[+b.dataset.adj];if(!a)return;b.disabled=true;const ex=MET.find(m=>m.ano===ano&&m.tipo===a.tipo);
+if(ex)await db.from('metas').update({alvo:a.alvo,updated_at:new Date().toISOString()}).eq('id',ex.id);else await db.from('metas').insert({user_id:user.id,ano,tipo:a.tipo,alvo:a.alvo});
+$('#ovA').classList.remove('on');await load();anAbrir(a.tipo)});
 $('#mdSave').onclick=async()=>{if(!db||!user)return;const tipo=$('#mdTipo').value,alvo=+$('#mdAlvo').value,c=tipo==='custom';
 if(!(alvo>0)){$('#mdErr').textContent='Digite o valor da meta.';return}if(c&&!$('#mdTit').value.trim()){$('#mdErr').textContent='Dê um nome para a meta.';return}
 const row={ano:mdCur?mdCur.ano:ano,tipo,titulo:c?$('#mdTit').value.trim():null,alvo,atual:c?(+$('#mdAtual').value||0):null,unidade:c?$('#mdUni').value:null,updated_at:new Date().toISOString()};
 $('#mdSave').disabled=true;const{error}=await(mdCur?db.from('metas').update(row).eq('id',mdCur.id):db.from('metas').insert({...row,user_id:user.id}));$('#mdSave').disabled=false;
-if(error){$('#mdErr').textContent='Não deu para salvar agora. Tente de novo.';return}mdFechar();await load()};
+if(error){$('#mdErr').textContent='Não deu para salvar agora. Tente de novo.';return}mdFechar();await load();anAbrir(tipo)};
 document.addEventListener('click',async e=>{
 const ed=e.target.closest('[data-mt-e]');if(ed){const m=MET.find(x=>x.id===ed.dataset.mtE);if(m)mdOpen(m);return}
 const dl=e.target.closest('[data-mt-d]');if(dl&&db){if(dl.dataset.ok){await db.from('metas').delete().eq('id',dl.dataset.mtD);await load()}else{dl.dataset.ok=1;dl.textContent='Confirmar exclusão'}return}
