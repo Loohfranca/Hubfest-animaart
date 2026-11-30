@@ -404,7 +404,7 @@ function festRow(f){const d=new Date(f.dataFesta+'T12:00');const dias=Math.round
 return `<button class="fest" data-id="${esc(f.id)}"><div class="d"><b>${esc(f.dataFesta.slice(8,10))}</b>${esc(MES[+f.dataFesta.slice(5,7)-1]||'')}</div><div><strong>${esc(f.cliente)}</strong>${f.crianca?' · '+esc(f.crianca):''}<br><span class="muted">${esc(cap(f.tipo)||'Festa')}${f.horas?' · '+esc(f.horas)+'h':''}${f.local?' · '+esc(cap(f.local)):''}</span><br>${dias>=0?`<span class="tag b">${dias===0?'hoje':dias===1?'amanhã':'em '+dias+' dias'}</span>`:''}${falta(f)?`<span class="tag w">receber ${R(falta(f))}</span>`:'<span class="tag ok">pago</span>'}${!(f.custos||[]).length?'<span class="tag w">sem gastos</span>':''}${f.especial?`<span class="tag b">⭐ ${esc(f.especial)}</span>`:''}${f.status==='orcamento'?'<span class="tag">orçamento</span>':''}</div><div class="r">${R(f.valor)}<br><b>${R(sobra(f))}</b></div></button>`}
 
 function render(){
-const A=F.filter(f=>ativa(f)&&doAno(f));
+const A=ALL.filter(f=>ativa(f)&&doAno(f));
 const real=A.filter(passou),fut=A.filter(f=>!passou(f));
 const fat=A.reduce((a,f)=>a+(+f.valor||0),0),gst=A.reduce((a,f)=>a+gasto(f),0);
 const comp=C.filter(c=>(c.data||'').startsWith(String(ano))).reduce((a,c)=>a+(+c.valor||0),0);
@@ -433,9 +433,9 @@ $('#rLem').innerHTML=lem.length?lem.map(f=>{const dias=Math.round((new Date(f.da
 $('#prox').innerHTML=prox.length?prox.map(festRow).join(''):'<p class="muted">Nenhuma festa marcada ainda. Bora vender! 🎈</p>';
 // alerts
 const al=[];
-const atras=F.filter(f=>ativa(f)&&passou(f)&&falta(f));
+const atras=ALL.filter(f=>ativa(f)&&passou(f)&&falta(f));
 if(atras.length)al.push(`<b>${atras.length} festa(s) já aconteceram e ainda constam com saldo</b> (${R(atras.reduce((a,f)=>a+falta(f),0))}). Marque "já pagou tudo" se já recebeu: ${atras.slice(0,5).map(f=>esc(f.cliente)).join(', ')}.`);
-const semp=F.filter(f=>ativa(f)&&!passou(f)&&falta(f)&&(new Date(f.dataFesta)-new Date(HJ))/864e5<=7);
+const semp=ALL.filter(f=>ativa(f)&&!passou(f)&&falta(f)&&(new Date(f.dataFesta)-new Date(HJ))/864e5<=7);
 if(semp.length)al.push(`<b>Cobrar os 50% restantes</b> (1 dia antes): ${semp.map(f=>esc(f.cliente)+' — '+R(falta(f))).join(', ')}.`);
 if(semC.length)al.push(`<b>${semC.length} festas sem gastos lançados</b> — o lucro delas aparece maior do que é. Abra e lance recreadores e transporte.`);
 const orc=F.filter(f=>f.status==='orcamento');if(orc.length)al.push(`<b>${orc.length} orçamento(s) aguardando retorno:</b> ${orc.map(f=>esc(f.cliente)).join(', ')}.`);
@@ -521,7 +521,7 @@ const sl=A.filter(f=>!f.local).length;
 hb($('#mLoc'),sl?[...loc,['Sem local',sl,'var(--line)']]:loc,v=>v+(v===1?' festa':' festas'));
 const tp=by(A,f=>cap(f.tipo)||'Sem tipo').map(e=>{const cc=e.a.filter(f=>(f.custos||[]).length);return [e.n,e.a.length,e.a.reduce((s,f)=>s+(+f.valor||0),0)/e.a.length,cc.length?cc.reduce((s,f)=>s+sobra(f),0)/cc.length:null]}).sort((a,b)=>b[1]-a[1]);
 $('#mTipo').innerHTML=tp.map(t=>`<tr><td>${esc(t[0])}</td><td class="n">${t[1]}</td><td class="n">${R(t[2])}</td><td class="n">${t[3]==null?'—':R(t[3])}</td></tr>`).join('');
-const vs=Array(12).fill(0),vv=Array(12).fill(0);for(const f of F.filter(f=>ativa(f)&&(f.dataFechamento||'').startsWith(String(ano)))){const m=+f.dataFechamento.slice(5,7)-1;vs[m]++;vv[m]+=+f.valor||0}
+const vs=Array(12).fill(0),vv=Array(12).fill(0);for(const f of ALL.filter(f=>ativa(f)&&(f.dataFechamento||'').startsWith(String(ano)))){const m=+f.dataFechamento.slice(5,7)-1;vs[m]++;vv[m]+=+f.valor||0}
 hb($('#mVend'),vs.map((n,i)=>[MESL[i],n,'var(--yel)']).filter((r,i)=>i<=(ano===hoje.getFullYear()?hoje.getMonth():11)),v=>v+(v===1?' fechada':' fechadas'));
 const ant=A.filter(f=>f.dataFechamento).map(f=>(new Date(f.dataFesta)-new Date(f.dataFechamento))/864e5).filter(d=>d>=0);
 const antM=ant.length?Math.round(ant.reduce((a,b)=>a+b,0)/ant.length):0;
@@ -661,7 +661,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.chip'))return;const 
 
 // ---------- metas (criar, editar, excluir + sugestões) ----------
 const MT={sobra:{n:'Sobra do ano',u:'R$'},faturamento:{n:'Faturamento do ano',u:'R$'},festas:{n:'Nº de festas',u:'n'},ticket:{n:'Ticket médio por festa',u:'R$'},casamentos:{n:'Casamentos no ano',u:'n'},especiais:{n:'Eventos de mês especial',u:'n'},margem:{n:'Margem de lucro',u:'%'},gastos:{n:'Teto de gastos',u:'R$',max:true},custom:{n:'Meta personalizada',u:'n',man:true}};
-function stats(y){const A=F.filter(f=>ativa(f)&&(dref(f)||'').startsWith(String(y)));const fat=A.reduce((a,f)=>a+(+f.valor||0),0),gst=A.reduce((a,f)=>a+gasto(f),0);const comp=C.filter(c=>(c.data||'').startsWith(String(y))).reduce((a,c)=>a+(+c.valor||0),0);
+function stats(y){const A=ALL.filter(f=>ativa(f)&&(dref(f)||'').startsWith(String(y)));const fat=A.reduce((a,f)=>a+(+f.valor||0),0),gst=A.reduce((a,f)=>a+gasto(f),0);const comp=C.filter(c=>(c.data||'').startsWith(String(y))).reduce((a,c)=>a+(+c.valor||0),0);
 return{A,n:A.length,fat,gst,comp,sobra:fat-gst-comp,ticket:A.length?fat/A.length:0,cas:A.filter(f=>/casam/i.test(f.tipo||'')).length,esp:E.filter(f=>ativa(f)&&(f.dataFesta||'').startsWith(String(y))).length}}
 function mesesRest(){return ano===hoje.getFullYear()?12-hoje.getMonth():ano>hoje.getFullYear()?12:0}
 function mFmt(u,v){return u==='R$'?R(v):(Math.round(v*10)/10).toLocaleString('pt-BR')+(u==='%'?'%':'')}
@@ -775,7 +775,7 @@ $('#cpAdd').onclick=async()=>{const d={data:$('#cpD').value||HJ,descricao:$('#cp
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-cdel]');if(!b||!db)return;if(b.dataset.ok){await db.from('compras').delete().eq('id',b.dataset.cdel);await load()}else{b.dataset.ok=1;b.textContent='Confirmar'}});
 // ai
 $('#aiGo').onclick=async()=>{const out=$('#aiOut');out.hidden=false;
-const A=F.filter(f=>ativa(f)&&doAno(f));const resumo={festas:A.length,ticketMedio:Math.round(A.reduce((a,f)=>a+(+f.valor||0),0)/(A.length||1)),sobraNoAno:Math.round(A.reduce((a,f)=>a+sobra(f),0)),tipos:by(A,f=>cap(f.tipo)).map(e=>e.n+': '+e.a.length),regioes:by(A,f=>cap(f.local)).map(e=>e.n+': '+e.a.length),mes:MESL[hoje.getMonth()]};
+const A=ALL.filter(f=>ativa(f)&&doAno(f));const resumo={festas:A.length,ticketMedio:Math.round(A.reduce((a,f)=>a+(+f.valor||0),0)/(A.length||1)),sobraNoAno:Math.round(A.reduce((a,f)=>a+sobra(f),0)),tipos:by(A,f=>cap(f.tipo)).map(e=>e.n+': '+e.a.length),regioes:by(A,f=>cap(f.local)).map(e=>e.n+': '+e.a.length),mes:MESL[hoje.getMonth()]};
 const pedidos={posts:'Dê 10 ideias de posts para o Instagram (formato, gancho e legenda curta).',ofertas:'Sugira 6 ofertas/pacotes para aumentar o ticket médio, com preço sugerido baseado na tabela.',meses:'Sugira um plano para encher os meses com menos festas, com ações concretas por semana.',legenda:'Escreva uma legenda pronta para um post de carrossel convidando pais a fecharem a festa, com chamada para o WhatsApp e hashtags locais.'};
 const t=`Você é consultora de marketing da Anima Art Animação, empresa de recreação infantil no Rio de Janeiro (Zona Oeste, Barra, Recreio, Campo Grande, Baixada). Serviços: recreação 3h com 2 recreadores (R$ 690, +1h R$ 140), oficinas (Slime, Miçanga, Ecobag, Pintura em tela, Jardinagem), pintura artística (R$ 280), Espaço Kids para casamento 4h (R$ 650), cantoria com violão, Combo Criativo (recreação + 2 oficinas = 10% off + 1h grátis). Dados de ${ano}: ${JSON.stringify(resumo)}. ${pedidos[$('#aiT').value]} Responda em português do Brasil, com tópicos curtos.`;
 out.textContent=t;try{await navigator.clipboard.writeText(t);$('#aiGo').textContent='Copiado! Cole no Claude'}catch(e){$('#aiGo').textContent='Selecione o texto abaixo e copie'}setTimeout(()=>{$('#aiGo').textContent='Copiar pedido'},4000)};
