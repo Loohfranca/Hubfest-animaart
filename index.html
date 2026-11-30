@@ -307,7 +307,7 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 <div class="res"><div><small>Valor</small><span class="num" id="rV">R$ 0</span></div><div><small>Gastos</small><span class="num" id="rG">R$ 0</span></div><div class="sb"><small>Sobra pra você</small><span class="num" id="rS">R$ 0</span></div></div>
 <label>Observações<textarea id="eObs"></textarea></label>
 <p class="note" id="eErr" role="alert"></p>
-<div class="row" style="justify-content:space-between;margin-top:10px"><div class="row"><button class="del" id="eDel">Excluir</button><button class="del" id="eDelOk" hidden>Confirmar exclusão</button></div><div class="row"><button class="ghost" id="eDup">Duplicar</button><button class="pri" id="eSave">Salvar festa</button></div></div>
+<div class="row" style="justify-content:space-between;margin-top:10px"><div class="row"><button class="del" id="eDel">Excluir</button><button class="del" id="eDelOk" hidden>Confirmar exclusão</button></div><div class="row"><button class="ghost" id="eGcal" type="button">Adicionar ao Google Agenda</button><button class="ghost" id="eDup">Duplicar</button><button class="pri" id="eSave">Salvar festa</button></div></div>
 </div></div>
 
 <script>
@@ -552,6 +552,17 @@ $('#fcUp').onclick=()=>{fcAuto=true;fcUpd();$('#fcN').textContent='Ficha atualiz
 $('#fcCp').onclick=async()=>{try{await navigator.clipboard.writeText(fcAtual());$('#fcN').textContent='Ficha copiada! É só colar na conversa.'}catch(e){$('#eFic').select();$('#fcN').textContent='Selecione o texto e copie (Ctrl+C).'}};
 $('#fcWa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(fcAtual()),'_blank','noopener');$('#fcN').textContent='Escolha o recreador na conversa que abriu.'};
 $('#fcDoc').onclick=()=>{const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Ficha da festa</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:13pt"><h2 style="color:#d93a93">Ficha da festa — Anima Art</h2>'+fcAtual().split('\n').filter(l=>l.trim()&&!/FICHA DA FESTA|Boa festa/.test(l)).map(l=>'<p style="margin:6px 0">'+esc(l).replace(/\*([^*]+)\*/g,'<b>$1</b>')+'</p>').join('')+'<p style="margin-top:14px">Boa festa! 💖</p></body></html>';const d=fichaData();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+html],{type:'application/msword'}));a.download='ficha-'+(norm(d.cliente).replace(/\W+/g,'-')||'festa')+'-'+(d.data||'')+'.doc';document.body.appendChild(a);a.click();a.remove()};
+
+$('#eGcal').onclick=()=>{const d=fichaData();if(!d.data){$('#eErr').textContent='Preencha a data da festa para adicionar ao Google Agenda.';return}
+$('#eErr').textContent='';const z=n=>String(n).padStart(2,'0');const [Y,M,D]=d.data.split('-').map(Number);let dates;
+if(d.hora){const[hh,mm]=d.hora.split(':').map(Number);const st=new Date(Y,M-1,D,hh,mm),en=new Date(st.getTime()+(+d.horas||3)*36e5);const f=t=>`${t.getFullYear()}${z(t.getMonth()+1)}${z(t.getDate())}T${z(t.getHours())}${z(t.getMinutes())}00`;dates=f(st)+'/'+f(en)}
+else{const n=new Date(Y,M-1,D+1);dates=`${Y}${z(M)}${z(D)}/${n.getFullYear()}${z(n.getMonth()+1)}${z(n.getDate())}`}
+const nome=d.esp?'⭐ '+(/especial/i.test(d.tipo)&&!/^evento especial$/i.test(d.tipo)?d.tipo:'Especial de '+d.esp):'🎈 '+(cap(d.tipo)||'Festa');
+const tit=nome+' — '+(d.cliente||'cliente')+(d.crianca&&!d.esp&&!/casam/i.test(d.tipo)?' ('+d.crianca+(+d.idade?', '+d.idade+' anos':'')+')':'');
+const loc=[d.end,cap(d.local)].filter(Boolean).join(' — ');
+const det=fichaRows(d).map(r=>`${r[0]} ${r[1]}: ${r[2]}`).join('\n')+($('#eTel').value.trim()?'\n📞 WhatsApp da cliente: '+$('#eTel').value.trim():'');
+const u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(tit)+'&dates='+dates+'&ctz=America/Sao_Paulo&location='+encodeURIComponent(loc)+'&details='+encodeURIComponent(det);
+window.open(u,'_blank','noopener')};
 $('#msgCp').onclick=async()=>{try{await navigator.clipboard.writeText($('#eMsg').value);$('#msgN').textContent='Copiado!'}catch(e){$('#msgN').textContent='Selecione e copie o texto.'}};
 $('#msgWa').onclick=()=>{let n=($('#eTel').value||'').replace(/\D/g,'');if(!n){$('#msgN').textContent='Preencha o WhatsApp da cliente.';return}if(n.length<=11)n='55'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent($('#eMsg').value),'_blank','noopener')};
 $('#eCus').addEventListener('click',e=>{if(e.target.matches('.cl button')){e.target.parentElement.remove();calc()}});
