@@ -148,6 +148,22 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 @media(max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:8px;overflow-x:auto}
 .side::before,.side::after,.brand span,.sdn .nx,.uem{display:none}.brand{padding:0 4px}.brand b{display:none}.side nav{flex-direction:row;flex:none}.side nav a{flex:none;padding:9px 13px;white-space:nowrap}.side nav a svg{display:none}.brand{flex:none}.sdn{flex:none}#kpis,#gK,#mK,#fTot{grid-template-columns:repeat(2,minmax(0,1fr))!important}.kpi .num{font-size:22px}.sdn{margin:0 0 0 auto;flex-direction:row}.confete{display:none}}
 @media(max-width:760px){.chart{height:170px}.col .v{display:none}}
+
+.sec{border:1px solid var(--line);border-radius:16px;background:var(--card);margin-top:12px;overflow:hidden}
+.sec>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;min-height:56px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec .stt{font:600 18px Fredoka,sans-serif;flex:none}
+.sec .sm{flex:1;color:var(--mute);font-size:14px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec .ed{flex:none;font-weight:800;font-size:13px;color:var(--pinkd);border:1.5px solid var(--line);border-radius:999px;padding:5px 14px}
+.sec .ed::before{content:"Editar"}.sec[open] .ed::before{content:"Fechar"}
+.sec[open]>summary{border-bottom:1px solid var(--line);background:var(--soft)}
+.sec>summary:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.sbd{padding:14px 16px 16px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.tools select{flex:1 1 260px;width:auto;font-weight:700}
+#eCus:empty::before{content:"Nenhum gasto lançado ainda.";color:var(--mute);font-size:14px;display:block;padding:6px 0}
+.cl{padding-bottom:6px;border-bottom:1px dashed var(--line);margin-bottom:8px}
+@media(max-width:600px){.sec .sm{display:none}.sec .stt{flex:1}}
+[hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
@@ -256,7 +272,8 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 <div class="row" style="justify-content:space-between"><h2 id="mT" style="margin:0">Nova festa</h2><button class="ghost" id="mX" aria-label="Fechar">Fechar</button></div>
 <div class="fg" style="margin-top:12px">
 <label>Cliente<input id="eCli" placeholder="Nome da mãe/pai/noivos"></label>
-<label>Criança / aniversariante<input id="eCri"></label>
+<label>WhatsApp da cliente<input id="eTel" type="tel" inputmode="tel" autocomplete="off" placeholder="(21) 99999-9999"></label>
+<label id="lblCri">Aniversariante<input id="eCri"></label>
 <label>Tipo de evento<input id="eTipo" list="tipos" placeholder="Recreação infantil"></label>
 <label>Data da festa<input type="date" id="eDF"></label>
 <label>Data do fechamento<input type="date" id="eDC"></label>
@@ -265,13 +282,15 @@ body.lg .side{display:none}body.lg .app{grid-template-columns:1fr}body.lg .topba
 <label>Mês especial<select id="eEsp"><option value="">Não — é festa comum</option><option>Páscoa</option><option>Dia das Mães</option><option>Festa Junina</option><option>Dia dos Pais</option><option>Dia das Crianças</option><option>Halloween</option><option>Natal</option><option>Outro</option></select></label>
 <label>Situação<select id="eSt"><option value="confirmada">Confirmada</option><option value="orcamento">Orçamento (ainda não fechou)</option><option value="cancelada">Cancelada</option></select></label>
 </div>
-<datalist id="tipos"></datalist><datalist id="locs"></datalist>
-<h3 style="margin-top:16px">Valor cobrado</h3>
-<div class="pre" id="prePac"></div>
-<div class="fg"><label>Valor total (R$)<input id="eVal" type="number" inputmode="decimal" min="0" step="0.01"></label><label>Sinal recebido (R$)<input id="eSin" type="number" inputmode="decimal" min="0" step="0.01"></label><label class="ck" style="align-self:end;min-height:44px"><input type="checkbox" id="eQ">Cliente já pagou tudo</label></div>
-<h3 style="margin-top:16px">Gastos desta festa</h3>
-<div class="pre c" id="preCus"></div>
-<div id="eCus"></div>
+<datalist id="tipos"><option value="Recreação infantil"><option value="Casamento"><option value="Brinquedoteca"><option value="Chá de bebê"><option value="Oficina"><option value="Evento especial"></datalist><datalist id="locs"></datalist>
+<details class="sec" id="secV"><summary><span class="stt">Valor cobrado</span><span class="sm" id="smV"></span><span class="ed" aria-hidden="true"></span></summary>
+<div class="sbd"><div class="tools"><select id="addPac" aria-label="Adicionar item da tabela de preços"><option value="">+ Adicionar item da tabela…</option><option value="0">Recreação 3h — R$ 690</option><option value="1">+1h extra — R$ 140</option><option value="2">+1 recreador (35+ crianças) — R$ 100</option><option value="3">Deslocamento — R$ 80</option><option value="4">Espaço Kids casamento 4h — R$ 650</option><option value="5">Oficina Slime — R$ 150</option><option value="6">Oficina Miçanga — R$ 150</option><option value="7">Oficina Pintura em tela (10) — R$ 180</option><option value="8">Oficina Jardinagem (10) — R$ 180</option><option value="9">Oficina Ecobag (10) — R$ 200</option><option value="10">Pintura artística 2h — R$ 280</option><optgroup label="Descontos"><option value="d5">5% de desconto à vista</option><option value="d10">10% de desconto no combo</option></optgroup></select></div>
+<div class="fg"><label>Valor total (R$)<input id="eVal" type="number" inputmode="decimal" min="0" step="0.01"></label><label>Sinal recebido (R$)<input id="eSin" type="number" inputmode="decimal" min="0" step="0.01"></label><label class="ck" style="align-self:end;min-height:44px"><input type="checkbox" id="eQ">Cliente já pagou tudo</label></div></div></details>
+<details class="sec" id="secG"><summary><span class="stt">Gastos desta festa</span><span class="sm" id="smG"></span><span class="ed" aria-hidden="true"></span></summary>
+<div class="sbd"><div class="tools"><select id="addCus" aria-label="Adicionar gasto rápido"><option value="">+ Adicionar gasto rápido…</option></select><button class="ghost" id="addOutro" type="button">+ Outro gasto</button></div>
+<div id="eCus"></div></div></details>
+<details class="sec" id="secM"><summary><span class="stt">Mensagem de lembrete</span><span class="sm">enviada 1 dia antes da festa</span><span class="ed" aria-hidden="true"></span></summary>
+<div class="sbd"><textarea id="eMsg" rows="5" aria-label="Mensagem de lembrete"></textarea><div class="row" style="margin-top:8px"><button class="blue" id="msgWa" type="button">Abrir no WhatsApp</button><button class="ghost" id="msgCp" type="button">Copiar mensagem</button><span class="note" id="msgN"></span></div><p class="note">O texto usa o nome da cliente e do aniversariante (ou só da cliente, no casamento). Mais pra frente podemos automatizar o envio.</p></div></details>
 <div class="res"><div><small>Valor</small><span class="num" id="rV">R$ 0</span></div><div><small>Gastos</small><span class="num" id="rG">R$ 0</span></div><div class="sb"><small>Sobra pra você</small><span class="num" id="rS">R$ 0</span></div></div>
 <label>Observações<textarea id="eObs"></textarea></label>
 <p class="note" id="eErr" role="alert"></p>
@@ -459,18 +478,26 @@ function custoLine(c={cat:'Recreadores',desc:'',valor:''}){const d=document.crea
 d.innerHTML=`<select aria-label="Categoria">${CATS.map(k=>`<option${k===c.cat?' selected':''}>${k}</option>`).join('')}</select><input class="dsc" aria-label="Descrição" placeholder="Quem / o quê"><input type="number" inputmode="decimal" min="0" step="0.01" aria-label="Valor" placeholder="R$"><button aria-label="Remover gasto">×</button>`;
 d.querySelector('.dsc').value=c.desc||'';d.querySelector('input[type=number]').value=c.valor??'';$('#eCus').appendChild(d);calc()}
 function readCus(){return [...$('#eCus').children].map(d=>({cat:d.querySelector('select').value,desc:d.querySelector('.dsc').value.trim(),valor:+d.querySelector('input[type=number]').value||0})).filter(c=>c.valor||c.desc)}
-function calc(){const v=+$('#eVal').value||0,g=readCus().reduce((a,c)=>a+c.valor,0);$('#rV').textContent=R(v);$('#rG').textContent=R(g);$('#rS').textContent=R(v-g)}
+function calc(){const v=+$('#eVal').value||0,cs=readCus(),g=cs.reduce((a,c)=>a+c.valor,0),sn=+$('#eSin').value||0;$('#rV').textContent=R(v);$('#rG').textContent=R(g);$('#rS').textContent=R(v-g);
+$('#smV').textContent=v?R(v)+' · '+($('#eQ').checked?'pago por completo':sn?'sinal '+R(sn)+' · falta '+R(Math.max(0,v-sn)):'sem sinal'):'ainda sem valor';
+$('#smG').textContent=cs.length?cs.length+(cs.length===1?' gasto · ':' gastos · ')+R(g):'nenhum gasto lançado';msgUpd()}
+function pnome(x){return (x||'').trim().split(/\s+/)[0]||''}
+function msgTxt(){const cl=pnome($('#eCli').value)||'tudo bem',cr=$('#eCri').value.trim(),casa=/casam/i.test($('#eTipo').value);
+if(casa)return `Oi, ${cl}! 💍 Amanhã é o grande dia! Estamos muito felizes em fazer parte desse momento e já está tudo pronto para cuidar das crianças enquanto vocês aproveitam cada instante. Conte com a gente! ✨ Equipe Anima Art`;
+return `Oi, ${cl}! 🎈 Passando pra avisar que já já chega a festa ${cr?'de '+cr:'do seu pequeno'}: amanhã é o grande dia! Nossa equipe está ansiosa e com tudo pronto para fazer uma festa cheia de alegria e brincadeiras. Qualquer dúvida é só me chamar 💖 Equipe Anima Art`}
+let msgAuto=true;
+function msgUpd(){const t=$('#eMsg');if(!t||!msgAuto)return;t.value=msgTxt();$('#lblCri').hidden=/casam/i.test($('#eTipo').value)}
 const ESPPAD=()=>({1:'Páscoa',2:'Páscoa',3:'Páscoa',9:'Dia das Crianças',10:'Natal',11:'Natal'}[hoje.getMonth()]||'Outro');
 function abrir(f,pre){cur=f||null;$('#mT').textContent=f?'Editar festa — '+f.cliente:'Nova festa';
 const x=f||{cliente:'',crianca:'',tipo:(pre&&pre.especial)?'Evento especial':'Recreação infantil',dataFesta:'',dataFechamento:HJ,local:'',horas:3,status:'confirmada',valor:'',sinal:'',quitado:false,custos:[],obs:''};
-$('#eEsp').value=x.especial||(pre&&pre.especial)||'';$('#eCli').value=x.cliente||'';$('#eCri').value=x.crianca||'';$('#eTipo').value=x.tipo||'';$('#eDF').value=x.dataFesta||'';$('#eDC').value=x.dataFechamento||'';$('#eLoc').value=x.local||'';$('#eSt').value=x.status||'confirmada';$('#eHr').value=x.horas?String(x.horas):'';$('#eVal').value=x.valor??'';$('#eSin').value=x.sinal??'';$('#eQ').checked=!!x.quitado;$('#eObs').value=x.obs||'';
+$('#eEsp').value=x.especial||(pre&&pre.especial)||'';$('#eTel').value=x.telefone||'';msgAuto=true;$('#msgN').textContent='';$('#eCli').value=x.cliente||'';$('#eCri').value=x.crianca||'';$('#eTipo').value=x.tipo||'';$('#eDF').value=x.dataFesta||'';$('#eDC').value=x.dataFechamento||'';$('#eLoc').value=x.local||'';$('#eSt').value=x.status||'confirmada';$('#eHr').value=x.horas?String(x.horas):'';$('#eVal').value=x.valor??'';$('#eSin').value=x.sinal??'';$('#eQ').checked=!!x.quitado;$('#eObs').value=x.obs||'';
 $('#eCus').innerHTML='';(x.custos||[]).forEach(custoLine);if(!f){custoLine({cat:'Recreadores',desc:'',valor:''});custoLine({cat:'Transporte',desc:'',valor:''})}
-$('#eDel').hidden=!f;$('#eDup').hidden=!f;$('#eDelOk').hidden=true;$('#eErr').textContent='';calc();
+$('#secV').open=!f;$('#secG').open=!f;$('#secM').open=false;$('#eDel').hidden=!f;$('#eDup').hidden=!f;$('#eDelOk').hidden=true;$('#eErr').textContent='';calc();
 $('#ov').classList.add('on');setTimeout(()=>$('#eCli').focus(),30)}
 function fechar(){$('#ov').classList.remove('on')}
 async function salvar(){
 if(!db||!user){$('#eErr').textContent='Entre na sua conta para salvar.';return}
-const d={cliente:$('#eCli').value.trim(),crianca:$('#eCri').value.trim(),tipo:$('#eTipo').value.trim(),dataFesta:$('#eDF').value,dataFechamento:$('#eDC').value,local:$('#eLoc').value.trim(),horas:+$('#eHr').value||0,status:$('#eSt').value,valor:+$('#eVal').value||0,sinal:+$('#eSin').value||0,quitado:$('#eQ').checked,custos:readCus(),obs:$('#eObs').value.trim(),especial:$('#eEsp').value};
+const d={cliente:$('#eCli').value.trim(),crianca:$('#eCri').value.trim(),tipo:$('#eTipo').value.trim(),dataFesta:$('#eDF').value,dataFechamento:$('#eDC').value,local:$('#eLoc').value.trim(),horas:+$('#eHr').value||0,status:$('#eSt').value,valor:+$('#eVal').value||0,sinal:+$('#eSin').value||0,quitado:$('#eQ').checked,custos:readCus(),obs:$('#eObs').value.trim(),especial:$('#eEsp').value,telefone:$('#eTel').value.trim()};
 if(!d.cliente||!d.dataFesta){$('#eErr').textContent='Preencha pelo menos o nome do cliente e a data da festa.';return}
 $('#eSave').disabled=true;
 try{const row=toRow(d);const q=cur?db.from('festas').update(row).eq('id',cur.id):db.from('festas').insert(row);const{error}=await q;if(error)throw error;fechar();await load()}catch(e){$('#eErr').textContent='Não deu para salvar agora. Tente de novo.'}
@@ -479,12 +506,14 @@ $('#eSave').disabled=false}
 // ---------- events ----------
 $('#novo').onclick=()=>abrir();$('#novoEsp').onclick=()=>abrir(null,{especial:ESPPAD()});$('#mX').onclick=fechar;$('#ov').onclick=e=>{if(e.target.id==='ov')fechar()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
-$('#eCus').addEventListener('input',calc);$('#eVal').addEventListener('input',calc);
+$('#eCus').addEventListener('input',calc);['#eVal','#eSin','#eQ','#eCli','#eCri','#eTipo'].forEach(i=>$(i).addEventListener('input',calc));$('#eMsg').addEventListener('input',()=>{msgAuto=false});
+$('#msgCp').onclick=async()=>{try{await navigator.clipboard.writeText($('#eMsg').value);$('#msgN').textContent='Copiado!'}catch(e){$('#msgN').textContent='Selecione e copie o texto.'}};
+$('#msgWa').onclick=()=>{let n=($('#eTel').value||'').replace(/\D/g,'');if(!n){$('#msgN').textContent='Preencha o WhatsApp da cliente.';return}if(n.length<=11)n='55'+n;window.open('https://wa.me/'+n+'?text='+encodeURIComponent($('#eMsg').value),'_blank','noopener')};
 $('#eCus').addEventListener('click',e=>{if(e.target.matches('.cl button')){e.target.parentElement.remove();calc()}});
-$('#prePac').innerHTML=PAC.map((p,i)=>`<button data-p="${i}">+ ${esc(p[0])} · ${R(p[1])}</button>`).join('')+'<button data-p="d5">− 5% à vista</button><button data-p="d10">− 10% combo</button>';
-$('#prePac').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;let v=+$('#eVal').value||0;if(k==='d5')v=v*.95;else if(k==='d10')v=v*.9;else{v+=PAC[+k][1];const nm=PAC[+k][0],h=$('#eHr');if(nm==='Recreação 3h')h.value='3';else if(/4h/.test(nm))h.value='4';else if(nm==='+1h extra')h.value=String(Math.min(6,(+h.value||3)+1))}$('#eVal').value=Math.round(v*100)/100;if(k!=='d5'&&k!=='d10'&&/Oficina|Pintura/.test(PAC[+k][0])){const o=$('#eObs');o.value=(o.value?o.value+'; ':'')+PAC[+k][0]}calc()};
-$('#preCus').innerHTML=PCU.map((p,i)=>`<button data-c="${i}">+ ${esc(p[1])} · ${R(p[2])}</button>`).join('')+'<button data-c="n">+ Outro gasto</button>';
-$('#preCus').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c;if(k==='n')custoLine({cat:'Extra',desc:'',valor:''});else{const p=PCU[+k];const empty=[...$('#eCus').children].find(d=>d.querySelector('select').value===p[0]&&!d.querySelector('.dsc').value&&!d.querySelector('input[type=number]').value);if(empty){empty.querySelector('.dsc').value=p[1];empty.querySelector('input[type=number]').value=p[2];calc()}else custoLine({cat:p[0],desc:p[1],valor:p[2]})}};
+$('#addCus').insertAdjacentHTML('beforeend',PCU.map((p,i)=>`<option value="${i}">${esc(p[1])} (${esc(p[0])}) — ${R(p[2])}</option>`).join(''));
+$('#addPac').onchange=()=>{const k=$('#addPac').value;if(!k)return;let v=+$('#eVal').value||0;if(k==='d5')v=v*.95;else if(k==='d10')v=v*.9;else{v+=PAC[+k][1];const nm=PAC[+k][0],h=$('#eHr');if(nm==='Recreação 3h')h.value='3';else if(/4h/.test(nm))h.value='4';else if(nm==='+1h extra')h.value=String(Math.min(6,(+h.value||3)+1))}$('#eVal').value=Math.round(v*100)/100;if(k!=='d5'&&k!=='d10'&&/Oficina|Pintura/.test(PAC[+k][0])){const o=$('#eObs');o.value=(o.value?o.value+'; ':'')+PAC[+k][0]}$('#addPac').value='';calc()};
+$('#addCus').onchange=()=>{const k=$('#addCus').value;if(!k)return;const p=PCU[+k];const empty=[...$('#eCus').children].find(d=>d.querySelector('select').value===p[0]&&!d.querySelector('.dsc').value&&!d.querySelector('input[type=number]').value);if(empty){empty.querySelector('.dsc').value=p[1];empty.querySelector('input[type=number]').value=p[2];calc()}else custoLine({cat:p[0],desc:p[1],valor:p[2]});$('#addCus').value='';$('#secG').open=true};
+$('#addOutro').onclick=()=>{custoLine({cat:'Extra',desc:'',valor:''});$('#secG').open=true};
 $('#eSin').addEventListener('focus',()=>{if(!$('#eSin').value&&+$('#eVal').value)$('#eSin').value=Math.round(+$('#eVal').value/2)});
 $('#eSave').onclick=salvar;
 $('#eDel').onclick=()=>{$('#eDelOk').hidden=false;$('#eDel').hidden=true};
@@ -514,10 +543,10 @@ const csv='﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"
 function rota(){const h=(location.hash||'#painel').slice(1);const v=['painel','festas','calendario','gastos','metricas','especial','ideias'].includes(h)?h:'painel';const bl=!!$('#st').dataset.block;document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v&&!bl));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===v))}
 addEventListener('hashchange',rota);
 function anos(){const ys=new Set([hoje.getFullYear(),hoje.getFullYear()+1,...ALL.map(f=>+(f.dataFesta||'').slice(0,4)).filter(Boolean)]);$('#ano').innerHTML=[...ys].sort().map(y=>`<option${y===ano?' selected':''}>${y}</option>`).join('')}
-function lists(){$('#tipos').innerHTML=by(F,f=>cap(f.tipo)).map(e=>`<option value="${esc(e.n)}">`).join('');$('#locs').innerHTML=by(F,f=>cap(f.local)).map(e=>`<option value="${esc(e.n)}">`).join('')}
+function lists(){const base=['Recreação infantil','Casamento','Brinquedoteca','Chá de bebê','Oficina','Evento especial'];const ex=by(ALL,f=>cap(f.tipo)).map(e=>e.n).filter(n=>!base.some(b=>norm(b)===norm(n)));$('#tipos').innerHTML=[...base,...ex].map(n=>({n})).map(e=>`<option value="${esc(e.n)}">`).join('');$('#locs').innerHTML=by(F,f=>cap(f.local)).map(e=>`<option value="${esc(e.n)}">`).join('')}
 // dados
-const toRow=d=>({cliente:d.cliente,crianca:d.crianca,tipo:d.tipo,data_festa:d.dataFesta||null,data_fechamento:d.dataFechamento||null,local:d.local,horas:d.horas||null,valor:d.valor,sinal:d.sinal,quitado:d.quitado,status:d.status,custos:d.custos,obs:d.obs,especial:d.especial||null});
-const fromRow=r=>({id:r.id,cliente:r.cliente||'',crianca:r.crianca||'',tipo:r.tipo||'',dataFesta:r.data_festa||'',dataFechamento:r.data_fechamento||'',local:r.local||'',horas:r.horas||0,valor:+r.valor||0,sinal:+r.sinal||0,quitado:!!r.quitado,status:r.status||'confirmada',custos:Array.isArray(r.custos)?r.custos:[],obs:r.obs||'',especial:r.especial||''});
+const toRow=d=>({cliente:d.cliente,crianca:d.crianca,tipo:d.tipo,data_festa:d.dataFesta||null,data_fechamento:d.dataFechamento||null,local:d.local,horas:d.horas||null,valor:d.valor,sinal:d.sinal,quitado:d.quitado,status:d.status,custos:d.custos,obs:d.obs,especial:d.especial||null,telefone:d.telefone||''});
+const fromRow=r=>({id:r.id,cliente:r.cliente||'',crianca:r.crianca||'',tipo:r.tipo||'',dataFesta:r.data_festa||'',dataFechamento:r.data_fechamento||'',local:r.local||'',horas:r.horas||0,valor:+r.valor||0,sinal:+r.sinal||0,quitado:!!r.quitado,status:r.status||'confirmada',custos:Array.isArray(r.custos)?r.custos:[],obs:r.obs||'',especial:r.especial||'',telefone:r.telefone||''});
 let primeira=true;
 async function load(){const[a,b]=await Promise.all([db.from('festas').select('*').order('data_festa'),db.from('compras').select('*')]);
 if(a.error){$('#st').hidden=false;$('#st').textContent='Não foi possível carregar as festas. Verifique a conexão.';return}
